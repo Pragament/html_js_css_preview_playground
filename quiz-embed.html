@@ -56,6 +56,19 @@
       preview.srcdoc = editor ? editor.getValue() : source.value;
     }
 
+    window.addEventListener('message', (event) => {
+      if (window.parent === window || event.source !== window.parent ||
+          !/^https?:\/\//.test(event.origin) ||
+          event.data?.type !== 'LEVELUP_CODE_REQUEST' ||
+          !Number.isSafeInteger(event.data.requestId)) return;
+
+      event.source.postMessage({
+        type: 'LEVELUP_CODE_RESPONSE',
+        requestId: event.data.requestId,
+        code: editor ? editor.getValue() : source.value
+      }, event.origin);
+    });
+
     document.getElementById('run').addEventListener('click', run);
     document.addEventListener('keydown', (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
