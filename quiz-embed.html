@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeStudio quiz editor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.63.0/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.63.0/theme/material.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 100dvh; font: 1rem system-ui, sans-serif; background: #263238; }
+    main { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+    section { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+    header { display: flex; align-items: center; min-height: 3rem; padding: .4rem .75rem; color: #fff; background: #182126; }
+    .editor header { justify-content: space-between; }
+    h1, h2 { margin: 0; font-size: .95rem; }
+    button { padding: .35rem .8rem; border: 0; border-radius: .35rem; background: #d3e5ff; color: #12243d; font: inherit; cursor: pointer; }
+    textarea, .CodeMirror, iframe { height: 100%; width: 100%; border: 0; }
+    textarea { padding: .75rem; resize: none; background: #263238; color: #fff; font: .9rem/1.5 monospace; }
+    iframe { display: block; background: #fff; }
+    @media (max-width: 650px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="editor" aria-labelledby="editor-heading">
+      <header>
+        <h1 id="editor-heading"><label for="source">index.html</label></h1>
+        <button id="run" type="button">Run</button>
+      </header>
+      <textarea id="source" spellcheck="false"></textarea>
+    </section>
+    <section aria-labelledby="preview-heading">
+      <header><h2 id="preview-heading">Preview</h2></header>
+      <iframe id="preview" title="Code output" sandbox="allow-scripts"></iframe>
+    </section>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.63.0/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.63.0/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.63.0/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.63.0/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.63.0/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script>
+    const source = document.getElementById('source');
+    const preview = document.getElementById('preview');
+    const editor = window.CodeMirror?.fromTextArea(source, {
+      mode: 'htmlmixed',
+      theme: 'material',
+      lineNumbers: true,
+      screenReaderLabel: 'index.html'
+    });
+
+    function run() {
+      preview.srcdoc = editor ? editor.getValue() : source.value;
+    }
+
+    document.getElementById('run').addEventListener('click', run);
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        run();
+      }
+    });
+  </script>
+</body>
+</html>
