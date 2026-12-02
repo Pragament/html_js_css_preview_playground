@@ -90,6 +90,7 @@
     }
 
     function run() {
+      clearTimeout(previewTimer);
       const code = getCode();
       const sample = '<main id="app"><h1>Preview</h1><p>Sample paragraph</p><button type="button">Sample button</button></main>';
       if (file.mode === 'css') {
@@ -104,15 +105,43 @@
       }
     }
 
+    let initializedByQuiz = false;
+    let livePreview = false;
+    let previewTimer;
+
+    function schedulePreview() {
+      if (!livePreview) return;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(run, 450);
+    }
+
+    if (editor) {
+      editor.on('change', schedulePreview);
+    } else {
+      source.addEventListener('input', schedulePreview);
+    }
+
     window.addEventListener('message', (event) => {
       if (window.parent === window || event.source !== window.parent ||
-          !/^https?:\/\//.test(event.origin) ||
-          event.data?.type !== 'LEVELUP_CODE_REQUEST' ||
-          !Number.isSafeInteger(event.data.requestId)) return;
+          !/^https?:\/\//.test(event.origin)) return;
 
+      const data = event.data;
+      if (data?.type === 'LEVELUP_CODE_INIT' && typeof data.code === 'string' && !initializedByQuiz) {
+        initializedByQuiz = true;
+        if (editor) {
+          editor.setValue(data.code);
+        } else {
+          source.value = data.code;
+        }
+        livePreview = data.livePreview === true;
+        run();
+        return;
+      }
+
+      if (data?.type !== 'LEVELUP_CODE_REQUEST' || !Number.isSafeInteger(data.requestId)) return;
       event.source.postMessage({
         type: 'LEVELUP_CODE_RESPONSE',
-        requestId: event.data.requestId,
+        requestId: data.requestId,
         code: getCode()
       }, event.origin);
     });
