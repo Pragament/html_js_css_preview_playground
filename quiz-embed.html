@@ -45,15 +45,63 @@
   <script>
     const source = document.getElementById('source');
     const preview = document.getElementById('preview');
+    const language = new URLSearchParams(window.location.search).get('language');
+    const files = new Map([
+      ['css', { name: 'style.css', mode: 'css' }],
+      ['javascript', { name: 'script.js', mode: 'javascript' }]
+    ]);
+    const file = files.get(language) || { name: 'index.html', mode: 'htmlmixed' };
+    document.querySelector('label[for="source"]').textContent = file.name;
+
     const editor = window.CodeMirror?.fromTextArea(source, {
-      mode: 'htmlmixed',
+      mode: file.mode,
       theme: 'material',
       lineNumbers: true,
-      screenReaderLabel: 'index.html'
+      screenReaderLabel: file.name
     });
 
+    function getCode() {
+      return editor ? editor.getValue() : source.value;
+    }
+
+    function showConsoleOutput() {
+      const output = document.getElementById('console-output');
+      const append = (...values) => {
+        output.hidden = false;
+        output.textContent += values.map(value => {
+          if (typeof value !== 'object' || value === null) return String(value);
+          try { return JSON.stringify(value); } catch (error) { return String(value); }
+        }).join(' ') + '\n';
+      };
+
+      for (const level of ['log', 'info', 'warn', 'error']) {
+        const original = console[level];
+        console[level] = (...values) => {
+          original.apply(console, values);
+          append(...values);
+        };
+      }
+      window.addEventListener('error', event => append(event.message));
+      window.addEventListener('unhandledrejection', event => append(event.reason));
+    }
+
+    function scriptTag(code) {
+      return '<script src="data:text/javascript;charset=utf-8,' + encodeURIComponent(code) + '"></' + 'script>';
+    }
+
     function run() {
-      preview.srcdoc = editor ? editor.getValue() : source.value;
+      const code = getCode();
+      const sample = '<main id="app"><h1>Preview</h1><p>Sample paragraph</p><button type="button">Sample button</button></main>';
+      if (file.mode === 'css') {
+        const stylesheet = '<link rel="stylesheet" href="data:text/css;charset=utf-8,' + encodeURIComponent(code) + '">';
+        preview.srcdoc = '<!doctype html><meta charset="utf-8">' + stylesheet + sample;
+      } else if (file.mode === 'javascript') {
+        const consoleOutput = '<pre id="console-output" aria-label="Console output" hidden></pre>';
+        preview.srcdoc = '<!doctype html><meta charset="utf-8">' + sample + consoleOutput +
+          scriptTag('(' + showConsoleOutput.toString() + ')()') + scriptTag(code);
+      } else {
+        preview.srcdoc = code;
+      }
     }
 
     window.addEventListener('message', (event) => {
@@ -65,7 +113,7 @@
       event.source.postMessage({
         type: 'LEVELUP_CODE_RESPONSE',
         requestId: event.data.requestId,
-        code: editor ? editor.getValue() : source.value
+        code: getCode()
       }, event.origin);
     });
 
