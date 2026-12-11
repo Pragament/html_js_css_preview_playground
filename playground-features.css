@@ -1386,3 +1386,23 @@
 
 body[data-editor-mode="simple"] [data-advanced-only] { display: none !important; }
 .toolbar-mode { --group-color: #a5b4fc; --group-bg: #313c68; }
+
+.pf-sample-filters > input[type="search"] {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #f8fafc;
+    font: inherit;
+}
+.pf-sample-filters > p { color: #94a3b8; font-size: 12px; line-height: 1.5; }
+.pf-sample-filter-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin-top: 12px; }
+.pf-sample-filter-groups details { border: 1px solid #475569; border-radius: 8px; padding: 8px; min-width: 0; }
+.pf-sample-filter-groups summary { cursor: pointer; font-size: 13px; }
+.pf-sample-filter-values { max-height: 190px; overflow-y: auto; margin-top: 8px; }
+.pf-sample-filter-row { display: flex; align-items: center; gap: 6px; padding: 5px 0; font-size: 12px; }
+.pf-sample-filter-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pf-sample-filter-row label { display: flex; align-items: center; gap: 2px; cursor: pointer; }
+.pf-sample-filter-row input { accent-color: #818cf8; }

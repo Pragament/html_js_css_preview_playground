@@ -47,9 +47,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
  assert(await page.locator('[data-output-voice]').evaluateAll(inputs=>inputs.every(input=>!input.checked)));
  await page.locator('.toolbar [data-output-voice]').check();
  assert(await page.locator('[data-output-voice]').evaluateAll(inputs=>inputs.every(input=>input.checked)));
- assert.equal(await page.locator('#pf-sample-select option').count(),75);
+ assert.equal(await page.locator('#pf-sample-select option').count(),84);
  await page.evaluate(()=>PlaygroundFeatures.openSamplesModal());
- assert.equal(await page.locator('.pf-sample-card').count(),74);
+ assert.equal(await page.locator('.pf-sample-card').count(),83);
  await page.evaluate(()=>PlaygroundFeatures.closeModal('pf-samples-modal'));
  assert.equal(await page.locator('#pf-tts-widget').count(),0);
  assert.equal(await page.getByRole('button',{name:'Read Aloud',exact:true}).count(),0);
@@ -96,6 +96,6 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   await page.waitForTimeout(60);
   assert((await page.frameLocator('#preview').locator('body').innerText()).trim().length>0,sample.id);
  }
- assert.deepEqual(errors,[]);console.log('PASS: all 74 samples load with visible output and no runtime errors; gallery/dropdown, original interactions, speech and rerun pass.');
+ assert.deepEqual(errors,[]);console.log('PASS: all 83 samples load with visible output and no runtime errors; gallery/dropdown, original interactions, speech and rerun pass.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

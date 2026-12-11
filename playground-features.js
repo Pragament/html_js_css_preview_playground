@@ -25,7 +25,9 @@
                 const ids = new Set();
                 if (!Array.isArray(samples) || !samples.length || samples.some(sample => {
                     if (!sample || typeof sample.id !== 'string' || !sample.id || ids.has(sample.id) ||
-                        ['title', 'badge', 'description', 'html', 'css', 'js'].some(key => typeof sample[key] !== 'string')) return true;
+                        ['title', 'badge', 'description', 'html', 'css', 'js'].some(key => typeof sample[key] !== 'string') ||
+                        ['htmlTags', 'cssProperties', 'jsIdentifiers'].some(key => !Array.isArray(sample[key]) ||
+                            sample[key].some(value => typeof value !== 'string'))) return true;
                     ids.add(sample.id);
                     return false;
                 })) throw new Error('Invalid sample catalog');
@@ -171,6 +173,76 @@
         if (dropdown) dropdown.value = sampleId;
     }
 
+    // All filter values come from the catalog's explicit metadata.
+    function sampleFacets(sample) {
+        return {
+            'HTML tags': sample.htmlTags || [],
+            'CSS properties': sample.cssProperties || [],
+            'JavaScript identifiers': sample.jsIdentifiers || [],
+            'Topics': sample.topics || [],
+            'Language': sample.category ? [sample.category] : [],
+            'Class': (sample.classLevels || []).map(String),
+            'Difficulty': sample.difficulty == null ? [] : [String(sample.difficulty)],
+            'Subject': sample.subject ? [sample.subject] : [],
+            'Prerequisites': sample.prerequisites || []
+        };
+    }
+
+    function setupSampleFilters(samples, render) {
+        const host = document.getElementById('pf-sample-filters');
+        if (host.dataset.ready) { host.applyFilters(); return; }
+        const indexed = samples.map(sample => ({ sample, facets: sampleFacets(sample) }));
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.placeholder = 'Search titles and descriptions…';
+        search.setAttribute('aria-label', 'Search sample titles and descriptions');
+        const help = document.createElement('p');
+        help.textContent = 'Include requires every selected value; exclude hides any match. All filters combine. JavaScript values are source identifiers (including keywords).';
+        const reset = document.createElement('button');
+        reset.type = 'button'; reset.className = 'pf-btn pf-btn-samples'; reset.textContent = 'Clear filters';
+        const groups = document.createElement('div'); groups.className = 'pf-sample-filter-groups';
+        const rules = [];
+        Object.keys(indexed[0].facets).forEach(key => {
+            const details = document.createElement('details');
+            const summary = document.createElement('summary'); summary.textContent = key;
+            const values = [...new Set(indexed.flatMap(item => item.facets[key]))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+            const list = document.createElement('div'); list.className = 'pf-sample-filter-values';
+            values.forEach(value => {
+                const row = document.createElement('div'); row.className = 'pf-sample-filter-row';
+                const name = document.createElement('span'); name.textContent = value; row.append(name);
+                const rule = { key, value };
+                ['Include', 'Exclude'].forEach(mode => {
+                    const label = document.createElement('label');
+                    const input = document.createElement('input'); input.type = 'checkbox';
+                    input.setAttribute('aria-label', `${mode} ${key}: ${value}`);
+                    rule[mode] = input;
+                    input.addEventListener('change', () => {
+                        if (input.checked) rule[mode === 'Include' ? 'Exclude' : 'Include'].checked = false;
+                        apply();
+                    });
+                    label.append(input, mode); row.append(label);
+                });
+                rules.push(rule); list.append(row);
+            });
+            details.append(summary, list); groups.append(details);
+        });
+        const count = document.createElement('p'); count.setAttribute('role', 'status');
+        function apply() {
+            const query = search.value.trim().toLowerCase();
+            const active = rules.filter(rule => rule.Include.checked || rule.Exclude.checked);
+            const matches = indexed.filter(({ sample, facets }) =>
+                `${sample.title} ${sample.description}`.toLowerCase().includes(query) &&
+                active.every(rule => facets[rule.key].includes(rule.value) === rule.Include.checked));
+            render(matches.map(item => item.sample));
+            count.textContent = `${matches.length} of ${samples.length} samples`;
+        }
+        search.addEventListener('input', apply);
+        reset.addEventListener('click', () => { search.value = ''; rules.forEach(rule => { rule.Include.checked = rule.Exclude.checked = false; }); apply(); });
+        host.replaceChildren(search, help, reset, groups, count);
+        host.dataset.ready = 'true'; host.applyFilters = apply;
+        apply();
+    }
+
     async function openSamplesModal() {
         const container = document.getElementById('pf-samples-grid');
         openModal('pf-samples-modal');
@@ -178,31 +250,34 @@
         container.textContent = 'Loading samples…';
         try {
             const samples = await loadSampleCatalog();
-            container.replaceChildren();
-            samples.forEach(sample => {
-                const card = document.createElement('div');
-                card.className = 'pf-sample-card';
-                const content = document.createElement('div');
-                const header = document.createElement('div');
-                header.className = 'pf-sample-card-header';
-                const title = document.createElement('h4');
-                title.className = 'pf-sample-card-title';
-                title.textContent = sample.title;
-                const badge = document.createElement('span');
-                badge.className = 'pf-sample-badge';
-                badge.textContent = sample.badge;
-                const description = document.createElement('p');
-                description.className = 'pf-sample-desc';
-                description.textContent = sample.description;
-                const button = document.createElement('button');
-                button.className = 'pf-sample-load-btn';
-                button.textContent = '⚡ Load into Playground';
-                card.onclick = () => loadSample(sample.id);
-                button.onclick = event => { event.stopPropagation(); loadSample(sample.id); };
-                header.append(title, badge);
-                content.append(header, description);
-                card.append(content, button);
-                container.append(card);
+            setupSampleFilters(samples, filtered => {
+                container.replaceChildren();
+                if (!filtered.length) container.textContent = 'No samples match. Clear filters or adjust your selections.';
+                filtered.forEach(sample => {
+                    const card = document.createElement('div');
+                    card.className = 'pf-sample-card';
+                    const content = document.createElement('div');
+                    const header = document.createElement('div');
+                    header.className = 'pf-sample-card-header';
+                    const title = document.createElement('h4');
+                    title.className = 'pf-sample-card-title';
+                    title.textContent = sample.title;
+                    const badge = document.createElement('span');
+                    badge.className = 'pf-sample-badge';
+                    badge.textContent = sample.badge;
+                    const description = document.createElement('p');
+                    description.className = 'pf-sample-desc';
+                    description.textContent = sample.description;
+                    const button = document.createElement('button');
+                    button.className = 'pf-sample-load-btn';
+                    button.textContent = '⚡ Load into Playground';
+                    card.onclick = () => loadSample(sample.id);
+                    button.onclick = event => { event.stopPropagation(); loadSample(sample.id); };
+                    header.append(title, badge);
+                    content.append(header, description);
+                    card.append(content, button);
+                    container.append(card);
+                });
             });
         } catch (_) {
             container.textContent = 'Could not load samples. Close and reopen Samples to retry.';
