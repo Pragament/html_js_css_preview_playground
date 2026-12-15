@@ -15,12 +15,24 @@ let cloudLink = null;    // {server, accountKey, id, version, title} of the open
 let dirty = false;       // editors changed since the last cloud open/save
 let busy = false;
 
+// The school PIN chooses the student's school on the shared sign-in server.
+// It identifies the school, not the student, so it is remembered on this device
+// after a successful sign-in (like the Ledger). The preview iframe is sandboxed
+// with its own opaque origin, so student code cannot read it.
+const PIN_KEY = 'htmlstudio-school-pin';
+function storedPin() { try { return localStorage.getItem(PIN_KEY) || ''; } catch (_) { return ''; } }
+function rememberPin(pin) { try { localStorage.setItem(PIN_KEY, pin); } catch (_) { /* this visit only */ } }
+function forgetPin() { try { localStorage.removeItem(PIN_KEY); } catch (_) { /* nothing stored */ } }
+
 const $ = id => document.getElementById(id);
 const editors = () => ({html: window.htmlEditor, css: window.cssEditor, js: window.jsEditor});
 
 // Friendly wording by error code; the backend's own texts mention presentations.
 function messageFor(error) {
     switch (error && error.code) {
+        case 'PIN_REQUIRED': return 'Enter your school PIN.';
+        case 'SCHOOL_PIN_REJECTED': return 'That school PIN did not work. Check it with your teacher.';
+        case 'PIN_SERVICE_UNAVAILABLE': return 'The school PIN service is waking up. Try again in a minute. Your code is safe here.';
         case 'STUDENT_REJECTED': return 'We could not match that admission number and phone number. Check them, or ask your teacher.';
         case 'TOO_MANY_ATTEMPTS': return 'Too many tries. Please wait a few minutes and try again.';
         case 'SIGN_IN_REQUIRED': return 'Your student sign-in has ended. Sign in again. Your code is still here.';
@@ -39,7 +51,8 @@ function setSession(next) {
     const button = $('student-button');
     if (button) {
         button.textContent = session ? '☁️ My cloud' : '🎓 Student sign in';
-        button.title = session ? `Signed in as ${session.student.name}` : 'Sign in with your admission number to save to the cloud';
+        const school = session && session.school ? ` (${session.school.name})` : '';
+        button.title = session ? `Signed in as ${session.student.name}${school}` : 'Sign in with your admission number to save to the cloud';
     }
     if (!session && $('student-cloud-dialog')?.open) $('student-cloud-dialog').close();
 }
@@ -53,9 +66,13 @@ function handleAuthLoss(error) {
 function openSignIn() {
     $('student-signin-error').textContent = '';
     $('student-signin-form').reset();
-    setPhoneVisible(false);
+    setVisible('student-phone', false);
+    setVisible('student-pin', false);
+    const pin = storedPin();
+    $('student-pin').value = pin;
+    $('student-pin-forget').hidden = !pin;
     $('student-signin-dialog').showModal();
-    $('student-admission').focus();
+    $(pin ? 'student-admission' : 'student-pin').focus();
 }
 
 function closeSignIn() {
@@ -63,10 +80,11 @@ function closeSignIn() {
     $('student-signin-dialog').close();
 }
 
-function setPhoneVisible(visible) {
-    $('student-phone').type = visible ? 'text' : 'password';
-    $('student-phone-toggle').textContent = visible ? 'Hide' : 'Show';
-    $('student-phone-toggle').setAttribute('aria-pressed', String(visible));
+// Show/hide for the masked PIN and phone fields.
+function setVisible(field, visible) {
+    $(field).type = visible ? 'text' : 'password';
+    $(`${field}-toggle`).textContent = visible ? 'Hide' : 'Show';
+    $(`${field}-toggle`).setAttribute('aria-pressed', String(visible));
 }
 
 async function submitSignIn(event) {
@@ -74,18 +92,27 @@ async function submitSignIn(event) {
     if (busy) return;
     const admission = $('student-admission').value.trim();
     const phone = $('student-phone').value.trim();
+    const pin = $('student-pin').value.trim();
     const error = $('student-signin-error');
+    if (!pin) { error.textContent = messageFor({code: 'PIN_REQUIRED'}); $('student-pin').focus(); return; }
     if (!admission || !phone) { error.textContent = 'Enter your admission number and phone number.'; return; }
     if (!sso) { error.textContent = messageFor({code: 'APP_NOT_CONFIGURED'}); return; }
     busy = true;
     $('student-signin-submit').disabled = true;
     $('student-signin-submit').textContent = 'Signing in…';
     try {
-        setSession(await sso.login(admission, phone));
+        setSession(await sso.login(admission, phone, pin));
+        rememberPin(pin);
         closeSignIn();
         openLibrary();
     } catch (e) {
         error.textContent = messageFor(e);
+        // A remembered PIN that no longer works is forgotten, so the next try starts clean.
+        if (e && e.code === 'SCHOOL_PIN_REJECTED') {
+            if (pin === storedPin()) forgetPin();
+            $('student-pin-forget').hidden = !storedPin();
+            $('student-pin').focus();
+        }
     } finally {
         $('student-phone').value = '';
         busy = false;
@@ -212,7 +239,14 @@ function init() {
     $('student-signin-form').onsubmit = submitSignIn;
     $('student-signin-cancel').onclick = closeSignIn;
     $('student-signin-dialog').addEventListener('close', () => { $('student-phone').value = ''; });
-    $('student-phone-toggle').onclick = () => setPhoneVisible($('student-phone').type === 'password');
+    $('student-phone-toggle').onclick = () => setVisible('student-phone', $('student-phone').type === 'password');
+    $('student-pin-toggle').onclick = () => setVisible('student-pin', $('student-pin').type === 'password');
+    $('student-pin-forget').onclick = () => {
+        forgetPin();
+        $('student-pin').value = '';
+        $('student-pin-forget').hidden = true;
+        $('student-pin').focus();
+    };
     $('student-cloud-save').onclick = () => save(false);
     $('student-cloud-save-copy').onclick = () => save(true);
     $('student-cloud-refresh').onclick = refreshList;

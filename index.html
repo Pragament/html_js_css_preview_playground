@@ -493,6 +493,12 @@
                 <form id="student-signin-form" novalidate>
                     <h2 id="student-signin-title">Student sign in</h2>
                     <p class="student-help">Optional. Sign in to save your projects to your school cloud. You can keep coding without signing in.</p>
+                    <label for="student-pin">School PIN</label>
+                    <div class="student-phone-row">
+                        <input id="student-pin" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="64" required aria-describedby="student-pin-help">
+                        <button type="button" id="student-pin-toggle" aria-controls="student-pin" aria-pressed="false">Show</button>
+                    </div>
+                    <p id="student-pin-help" class="student-help student-pin-help">Ask your teacher for your school PIN. It is remembered on this device. <button type="button" id="student-pin-forget" class="student-link-button" hidden>Forget it</button></p>
                     <label for="student-admission">Admission number</label>
                     <input id="student-admission" type="text" autocomplete="off" spellcheck="false" required>
                     <label for="student-phone">Registered phone number</label>

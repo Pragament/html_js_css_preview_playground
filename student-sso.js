@@ -22,12 +22,14 @@ export function createStudentSso({baseUrl='https://sso.technikh.com',appId,fetch
   return {
     // Call on startup and again on window focus so logout in other apps is noticed.
     restore,
-    async login(admission,phone){const version=++generation;const restored=await request('/api/auth/login',{method:'POST',body:{admission,phone}});if(version===generation)session=restored;return restored;},
+    // pin: the school PIN. Needed only when the SSO server serves several schools; ignored otherwise.
+    async login(admission,phone,pin){const version=++generation;const restored=await request('/api/auth/login',{method:'POST',body:{admission,phone,...(pin?{pin}:{})}});if(version===generation)session=restored;return restored;},
     async logout(){generation++;try{await request('/api/auth/logout',{method:'POST',csrf:true,body:{}});}finally{session=null;}},
     async action(action,payload={}){return (await request(`/api/apps/${appId}/action`,{method:'POST',csrf:true,body:{action,payload}})).data;},
-    async verify(admissionNumber,phoneNumber){return request('/api/students/verify',{method:'POST',body:{admissionNumber,phoneNumber}});},
+    async verify(admissionNumber,phoneNumber,pin){return request('/api/students/verify',{method:'POST',body:{admissionNumber,phoneNumber,...(pin?{pin}:{})}});},
     async share(action,id){return (await request('/api/apps/slidestudio/share',{method:'POST',csrf:true,body:{action,id}})).data;},
-    async readShared(id,token){return (await request('/api/shared/slidestudio/read',{method:'POST',body:{id,token}})).data;},
+    // school: the share result's school key (multi-school servers put it in share links).
+    async readShared(id,token,school){return (await request('/api/shared/slidestudio/read',{method:'POST',body:{id,token,...(school?{school}:{})}})).data;},
     getSession:()=>session,
   };
 }
