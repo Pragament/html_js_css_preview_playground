@@ -358,7 +358,39 @@
     // -------------------------------------------------------------
     // 7. FULLSCREEN PREVIEW CONTROLLER & DOCUMENT BUILDER
     // -------------------------------------------------------------
+    // The preview iframes are sandboxed without allow-same-origin, so student code
+    // cannot use HTML Studio's origin (or the signed-in student's cloud session).
+    // This bridge runs first inside every preview document:
+    //  * storage stand-in: localStorage/sessionStorage throw in a sandbox, so samples
+    //    get an in-memory copy instead (data lasts until the preview reloads);
+    //  * output reporter: sends the rendered text to the parent for "read output
+    //    aloud", which can no longer read the iframe's document directly.
+    function previewBridgeScript() {
+        const parentOrigin = JSON.stringify(location.origin === 'null' ? '*' : location.origin).replace(/</g, '\\u003c');
+        return `<script>(function(){
+var parentOrigin=${parentOrigin};
+function memoryStorage(){var d=Object.create(null);return{getItem:function(k){k=String(k);return k in d?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d=Object.create(null)},key:function(i){var k=Object.keys(d);return i<k.length?k[i]:null},get length(){return Object.keys(d).length}}}
+['localStorage','sessionStorage'].forEach(function(n){try{window[n].length}catch(e){try{Object.defineProperty(window,n,{value:memoryStorage(),configurable:true})}catch(_){}}});
+var timer=null,last=null;
+function send(){timer=null;if(!document.body)return;var t=document.body.innerText;if(t===last)return;last=t;try{parent.postMessage({type:'pf-output-text',text:t},parentOrigin)}catch(_){}}
+function schedule(){clearTimeout(timer);timer=setTimeout(send,180)}
+function start(){new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true});['pointerover','pointerout','focusin','focusout','click','toggle','input','change'].forEach(function(e){document.addEventListener(e,schedule,true)});schedule()}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();<\/script>`;
+    }
+
+    // Insert the bridge as early as possible without breaking a student's <!DOCTYPE>.
     function buildPreviewDoc(html, css, js) {
+        const doc = buildPreviewDocContent(html, css, js);
+        const bridge = previewBridgeScript();
+        for (const pattern of [/<head\b[^>]*>/i, /<html\b[^>]*>/i, /<!doctype[^>]*>/i]) {
+            const match = doc.match(pattern);
+            if (match) return doc.slice(0, match.index + match[0].length) + bridge + doc.slice(match.index + match[0].length);
+        }
+        return bridge + doc;
+    }
+
+    function buildPreviewDocContent(html, css, js) {
         html = html || '';
         css = css || '';
         js = js || '';
@@ -959,39 +991,26 @@
         }
     }
 
+    // The sandboxed preview reports its rendered text through previewBridgeScript();
+    // only messages from this exact iframe are accepted.
     function watchOutputSpeech(frame) {
         if (!frame) return;
-        let observer;
-        let timer;
         let previousText = '';
-        function connect() {
-            if (observer) observer.disconnect();
-            clearTimeout(timer);
-            previousText = '';
-            let doc;
-            try { doc = frame.contentDocument; } catch (_) { return; }
-            if (!doc || !doc.body) return;
-            const read = () => {
-                // Read rendered text only: hidden feedback, scripts and styles stay silent.
-                const lines = doc.body.innerText.split(/\n+/).map(line => line.trim()).filter(Boolean);
-                const text = lines.join('\n');
-                if (text === previousText) return;
-                const previousLines = new Set(previousText.split('\n'));
-                previousText = text;
-                const fullscreen = document.getElementById('pf-fullscreen-overlay')?.classList.contains('active');
-                if (fullscreen !== (frame.id === 'pf-fullscreen-iframe')) return;
-                speakOutput(lines.filter(line => !previousLines.has(line)).join(' '));
-            };
-            const schedule = () => { clearTimeout(timer); timer = setTimeout(read, 180); };
-            observer = new MutationObserver(schedule);
-            observer.observe(doc.body, {subtree: true, childList: true, characterData: true, attributes: true});
-            // CSS hover/focus and native details can reveal text without DOM mutations.
-            ['pointerover', 'pointerout', 'focusin', 'focusout', 'click', 'toggle', 'input', 'change'].forEach(event =>
-                doc.addEventListener(event, schedule, true));
-            schedule();
-        }
-        frame.addEventListener('load', connect);
-        connect();
+        frame.addEventListener('load', () => { previousText = ''; });
+        window.addEventListener('message', event => {
+            if (event.source !== frame.contentWindow) return;
+            const data = event.data;
+            if (!data || data.type !== 'pf-output-text' || typeof data.text !== 'string') return;
+            // Read rendered text only: hidden feedback, scripts and styles stay silent.
+            const lines = data.text.split(/\n+/).map(line => line.trim()).filter(Boolean);
+            const text = lines.join('\n');
+            if (text === previousText) return;
+            const previousLines = new Set(previousText.split('\n'));
+            previousText = text;
+            const fullscreen = document.getElementById('pf-fullscreen-overlay')?.classList.contains('active');
+            if (fullscreen !== (frame.id === 'pf-fullscreen-iframe')) return;
+            speakOutput(lines.filter(line => !previousLines.has(line)).join(' '));
+        });
     }
 
     // -------------------------------------------------------------
