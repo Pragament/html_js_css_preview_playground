@@ -128,6 +128,13 @@
                     title="View Saved Files">📂 Saved files</button>
                 </div>
             </div>
+            <div class="toolbar-group toolbar-student" role="group" aria-label="Student cloud">
+                <span class="toolbar-group-label">Student</span>
+                <div class="toolbar-group-controls">
+                    <button id="student-button" type="button"
+                    title="Sign in with your admission number to save to the cloud">🎓 Student sign in</button>
+                </div>
+            </div>
             <div class="toolbar-group toolbar-edit" role="group" aria-label="Edit">
                 <span class="toolbar-group-label">Edit</span>
                 <div class="toolbar-group-controls">
@@ -482,7 +489,45 @@
                 </form>
             </dialog>
 
+            <dialog id="student-signin-dialog" class="save-file-dialog student-dialog" aria-labelledby="student-signin-title">
+                <form id="student-signin-form" novalidate>
+                    <h2 id="student-signin-title">Student sign in</h2>
+                    <p class="student-help">Optional. Sign in to save your projects to your school cloud. You can keep coding without signing in.</p>
+                    <label for="student-admission">Admission number</label>
+                    <input id="student-admission" type="text" autocomplete="off" spellcheck="false" required>
+                    <label for="student-phone">Registered phone number</label>
+                    <div class="student-phone-row">
+                        <input id="student-phone" type="password" inputmode="tel" autocomplete="off" required>
+                        <button type="button" id="student-phone-toggle" aria-controls="student-phone" aria-pressed="false">Show</button>
+                    </div>
+                    <p id="student-signin-error" role="alert"></p>
+                    <div class="save-file-actions">
+                        <button type="button" id="student-signin-cancel">Cancel</button>
+                        <button type="submit" id="student-signin-submit">Sign in</button>
+                    </div>
+                </form>
+            </dialog>
+
+            <dialog id="student-cloud-dialog" class="save-file-dialog student-dialog" aria-labelledby="student-cloud-heading">
+                <h2 id="student-cloud-heading">My cloud · <span id="student-cloud-name"></span></h2>
+                <label for="student-cloud-title">Project name</label>
+                <input id="student-cloud-title" type="text" maxlength="200" autocomplete="off">
+                <div class="save-file-actions student-cloud-actions">
+                    <button type="button" id="student-cloud-save-copy">Save as new copy</button>
+                    <button type="button" id="student-cloud-save">Save to cloud</button>
+                </div>
+                <p id="student-cloud-status" role="status" aria-live="polite"></p>
+                <h3>Your cloud projects</h3>
+                <ul id="student-cloud-list" class="student-cloud-list"></ul>
+                <div class="save-file-actions">
+                    <button type="button" id="student-cloud-refresh">Refresh</button>
+                    <button type="button" id="student-cloud-signout">Sign out</button>
+                    <button type="button" id="student-cloud-close">Close</button>
+                </div>
+            </dialog>
+
             <script src="app.js"></script>
+            <script type="module" src="student-cloud.js"></script>
             <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
         import { getAuth, GithubAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";

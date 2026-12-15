@@ -469,3 +469,19 @@ iframe {
 .save-file-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .save-file-actions button { padding: 9px 16px; border: 1px solid #64748b; border-radius: 6px; background: #334155; color: white; cursor: pointer; }
 #save-file-submit { background: #4f46e5; border-color: #818cf8; }
+
+/* Student sign-in and cloud library (reuses .save-file-dialog styles) */
+.student-dialog { width: min(520px, calc(100vw - 48px)); }
+.student-dialog input { margin-bottom: 14px; }
+.student-dialog h3 { margin: 18px 0 8px; font-size: 16px; }
+.student-help { font-size: 13px; color: #cbd5e1; margin: 0 0 16px; }
+.student-phone-row { display: flex; gap: 8px; align-items: flex-start; }
+.student-phone-row input { flex: 1; }
+.student-phone-row button, #student-cloud-status button, .student-cloud-list button { padding: 9px 12px; border: 1px solid #64748b; border-radius: 6px; background: #334155; color: white; cursor: pointer; }
+#student-signin-error { color: #fda4af; font-size: 13px; min-height: 1em; }
+#student-signin-submit, #student-cloud-save { background: #4f46e5; border-color: #818cf8; }
+#student-signin-submit:disabled { opacity: 0.6; cursor: wait; }
+#student-cloud-status { font-size: 13px; color: #cbd5e1; min-height: 1em; }
+.student-cloud-list { list-style: none; margin: 0 0 16px; padding: 0; max-height: 240px; overflow-y: auto; }
+.student-cloud-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 14px; }
+.student-cloud-actions { margin-bottom: 4px; }

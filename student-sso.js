@@ -1,0 +1,33 @@
+// Copy into each static app. No npm dependency or browser credential storage.
+export function createStudentSso({baseUrl='https://sso.technikh.com',appId,fetcher=fetch}){
+  const base=new URL(baseUrl);
+  if(base.username||base.password||base.pathname!=='/'||base.search||base.hash)throw new Error('Use an SSO origin without credentials or a path.');
+  if(base.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(base.hostname))throw new Error('SSO needs HTTPS.');
+  if(!['slidestudio','htmlstudio','sheetstudio'].includes(appId))throw new Error('Unknown app ID.');
+  let session=null;
+  let generation=0;
+  async function request(path,{method='GET',body,csrf=false}={}){
+    const headers={};if(body!==undefined)headers['Content-Type']='application/json';
+    if(csrf){if(!session)await restore();headers['X-CSRF-Token']=session.csrfToken;}
+    const requestGeneration=generation;
+    let response;
+    try{response=await fetcher(new URL(path,base),{method,credentials:'include',cache:'no-store',headers,...(body!==undefined?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(90000)});}catch{throw new Error('Student cloud needs an internet connection. Your local work is safe.');}
+    if(response.status===204)return null;
+    let result;
+    try{result=await response.json();}catch{const error=new Error('The student cloud may still be starting. Wait a moment and try again. Your local work is safe.');error.code='SERVICE_UNAVAILABLE';error.status=503;throw error;}
+    if(!response.ok){if(response.status===401&&requestGeneration===generation)session=null;const error=new Error(result.error?.message||'Student cloud request failed.');error.code=result.error?.code;error.status=response.status;throw error;}
+    return result;
+  }
+  async function restore(){const version=++generation;try{const restored=await request('/api/auth/session');if(version===generation)session=restored;return restored;}catch(error){if(version===generation&&error.status===401)session=null;throw error;}}
+  return {
+    // Call on startup and again on window focus so logout in other apps is noticed.
+    restore,
+    async login(admission,phone){const version=++generation;const restored=await request('/api/auth/login',{method:'POST',body:{admission,phone}});if(version===generation)session=restored;return restored;},
+    async logout(){generation++;try{await request('/api/auth/logout',{method:'POST',csrf:true,body:{}});}finally{session=null;}},
+    async action(action,payload={}){return (await request(`/api/apps/${appId}/action`,{method:'POST',csrf:true,body:{action,payload}})).data;},
+    async verify(admissionNumber,phoneNumber){return request('/api/students/verify',{method:'POST',body:{admissionNumber,phoneNumber}});},
+    async share(action,id){return (await request('/api/apps/slidestudio/share',{method:'POST',csrf:true,body:{action,id}})).data;},
+    async readShared(id,token){return (await request('/api/shared/slidestudio/read',{method:'POST',body:{id,token}})).data;},
+    getSession:()=>session,
+  };
+}
