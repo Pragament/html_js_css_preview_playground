@@ -27,9 +27,10 @@ export function createStudentSso({baseUrl='https://sso.technikh.com',appId,fetch
     async logout(){generation++;try{await request('/api/auth/logout',{method:'POST',csrf:true,body:{}});}finally{session=null;}},
     async action(action,payload={}){return (await request(`/api/apps/${appId}/action`,{method:'POST',csrf:true,body:{action,payload}})).data;},
     async verify(admissionNumber,phoneNumber,pin){return request('/api/students/verify',{method:'POST',body:{admissionNumber,phoneNumber,...(pin?{pin}:{})}});},
-    async share(action,id){return (await request('/api/apps/slidestudio/share',{method:'POST',csrf:true,body:{action,id}})).data;},
-    // school: the share result's school key (multi-school servers put it in share links).
-    async readShared(id,token,school){return (await request('/api/shared/slidestudio/read',{method:'POST',body:{id,token,...(school?{school}:{})}})).data;},
+    // pin: the school PIN that goes into the share link. Multi-school servers need it to make a link; ignored otherwise.
+    async share(action,id,pin){return (await request('/api/apps/slidestudio/share',{method:'POST',csrf:true,body:{action,id,...(pin?{pin}:{})}})).data;},
+    // pin: the school PIN from the share link. Multi-school servers use it to find the school; ignored otherwise.
+    async readShared(id,token,pin){return (await request('/api/shared/slidestudio/read',{method:'POST',body:{id,token,...(pin?{pin}:{})}})).data;},
     getSession:()=>session,
   };
 }
