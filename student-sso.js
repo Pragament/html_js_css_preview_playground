@@ -3,7 +3,7 @@ export function createStudentSso({baseUrl='https://sso.technikh.com',appId,fetch
   const base=new URL(baseUrl);
   if(base.username||base.password||base.pathname!=='/'||base.search||base.hash)throw new Error('Use an SSO origin without credentials or a path.');
   if(base.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(base.hostname))throw new Error('SSO needs HTTPS.');
-  if(!['slidestudio','htmlstudio','sheetstudio'].includes(appId))throw new Error('Unknown app ID.');
+  if(!['slidestudio','htmlstudio','sheetstudio','levelup'].includes(appId))throw new Error('Unknown app ID.');
   let session=null;
   let generation=0;
   async function request(path,{method='GET',body,csrf=false}={}){
