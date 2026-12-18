@@ -259,3 +259,15 @@ function init() {
 }
 
 init();
+
+import {showActivities} from './studio-activities.js';
+$('assigned-activities').onclick = () => showActivities({
+    api: createStudentSso({baseUrl: SSO_URL, appId:'levelup'}), studio:'html',
+    async openTemplate(blob,title) {
+        if (!confirm('Replace the code currently open with the activity template?')) return;
+        const ed=editors();
+        ed.html.setValue(await blob.text()); ed.css.setValue(''); ed.js.setValue('');
+        cloudLink=null; dirty=true; $('student-cloud-title').value=title;
+    },
+    currentFile: () => new Blob([JSON.stringify(currentDocument($('student-cloud-title').value))],{type:'application/json'}),
+});

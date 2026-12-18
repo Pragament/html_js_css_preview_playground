@@ -121,9 +121,12 @@
       source.addEventListener('input', schedulePreview);
     }
 
+    // Only LevelUp may set the starter code or read the student's answer. Other sites can still embed
+    // the page, but their messages are ignored. Local LevelUp (html_intranet_quiz) runs on port 5600.
+    const LEVELUP_ORIGINS = ['https://levelup.technikh.com', 'http://localhost:5600', 'http://127.0.0.1:5600'];
     window.addEventListener('message', (event) => {
       if (window.parent === window || event.source !== window.parent ||
-          !/^https?:\/\//.test(event.origin)) return;
+          !LEVELUP_ORIGINS.includes(event.origin)) return;
 
       const data = event.data;
       if (data?.type === 'LEVELUP_CODE_INIT' && typeof data.code === 'string' && !initializedByQuiz) {

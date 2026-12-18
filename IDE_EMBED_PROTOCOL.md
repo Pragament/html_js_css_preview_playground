@@ -48,11 +48,13 @@ onCodeChange(() => {
   previewTimer = setTimeout(run, 450);
 });
 
+const LEVELUP_ORIGINS = ['https://levelup.technikh.com', 'http://localhost:5600', 'http://127.0.0.1:5600'];
+
 window.addEventListener('message', event => {
   if (
     window.parent === window ||
     event.source !== window.parent ||
-    !/^https?:\/\//.test(event.origin)
+    !LEVELUP_ORIGINS.includes(event.origin)
   ) return;
 
   const data = event.data;
@@ -161,9 +163,9 @@ For a cross-origin IDE, change `embedUrl` to its full HTTPS URL. The example ass
 
 ## Origin checks and lifecycle
 
-- The IDE accepts messages only from its immediate parent and only from HTTP/HTTPS origins. This does not restrict embedding to a specific website. If only known hosts should initialize the IDE or read its contents, additionally check `event.origin` against an explicit allowlist in the IDE listener.
+- `quiz-embed.html` accepts messages only from its immediate parent and only from LevelUp: `https://levelup.technikh.com`, or `http://localhost:5600` / `http://127.0.0.1:5600` for local development (`LEVELUP_ORIGINS` in the page). Any other site can still embed the page, but it cannot set the starter code or read the student's answer. To allow another host, add its exact origin to `LEVELUP_ORIGINS`. Another IDE implementing this protocol should check `event.origin` against its own explicit allowlist the same way.
 - The parent checks both the iframe window and its expected origin. Both sides send to a specific target origin rather than `'*'`.
-- Serve the pages over HTTP/HTTPS. A `file:` parent is rejected by the IDE's origin check. An IDE iframe sandboxed without `allow-same-origin` has an opaque origin and will not work with the parent's exact-origin checks shown here. The existing inner preview iframe uses a separate sandbox and does not affect the IDE's origin.
+- Serve the pages over HTTP/HTTPS. A `file:` parent, or any origin not in `LEVELUP_ORIGINS`, is rejected by the IDE's origin check. An IDE iframe sandboxed without `allow-same-origin` has an opaque origin and will not work with the parent's exact-origin checks shown here. The existing inner preview iframe uses a separate sandbox and does not affect the IDE's origin.
 - The current protocol has no ready notification, initialization acknowledgment, automatic code-change event, or error response. The existing IDE registers its listener during page loading, so initialization from the parent's `load` handler works. An IDE that initializes asynchronously must register its listener before that message can arrive, or coordinate readiness through an agreed protocol extension.
 - The contract carries one source string. Multi-file projects require an agreed extension on both sides, such as a new message type carrying a file map.
 
