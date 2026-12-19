@@ -477,6 +477,11 @@ iframe {
 .student-help { font-size: 13px; color: #cbd5e1; margin: 0 0 16px; }
 .student-pin-help { margin: -8px 0 14px; font-size: 13px; }
 .student-link-button { padding: 0; border: 0; background: none; color: #93c5fd; text-decoration: underline; cursor: pointer; font: inherit; }
+#student-signin-dialog { max-height: calc(100vh - 32px); overflow-y: auto; }
+.student-method { display: flex; gap: 16px; margin: 0 0 14px; padding: 0; border: 0; }
+.student-method legend { padding: 0; margin-bottom: 6px; }
+.student-method label { display: flex; align-items: center; gap: 6px; margin: 0; }
+.student-dialog .student-method input { width: auto; margin: 0; }
 .student-phone-row { display: flex; gap: 8px; align-items: flex-start; }
 .student-phone-row input { flex: 1; }
 .student-phone-row button, #student-cloud-status button, .student-cloud-list button { padding: 9px 12px; border: 1px solid #64748b; border-radius: 6px; background: #334155; color: white; cursor: pointer; }
