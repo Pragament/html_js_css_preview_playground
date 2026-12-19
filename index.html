@@ -500,13 +500,31 @@
                         <button type="button" id="student-pin-toggle" aria-controls="student-pin" aria-pressed="false">Show</button>
                     </div>
                     <p id="student-pin-help" class="student-help student-pin-help">Ask your teacher for your school PIN. It is remembered on this device. <button type="button" id="student-pin-forget" class="student-link-button" hidden>Forget it</button></p>
+                    <fieldset class="student-method">
+                        <legend>Sign in with</legend>
+                        <label><input type="radio" name="student-method" value="class_pin" checked> Class PIN</label>
+                        <label><input type="radio" name="student-method" value="password"> My password</label>
+                    </fieldset>
                     <label for="student-admission">Admission number</label>
                     <input id="student-admission" type="text" autocomplete="off" spellcheck="false" required>
+                    <div id="student-class-pin-fields">
+                    <label for="student-class-pin">Class PIN</label>
+                    <input id="student-class-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-describedby="student-class-pin-help">
+                    <p id="student-class-pin-help" class="student-help student-pin-help">6 digits from your teacher. Leave it empty if your school does not use class PINs.</p>
                     <label for="student-phone">Registered phone number</label>
                     <div class="student-phone-row">
                         <input id="student-phone" type="password" inputmode="tel" autocomplete="off" required>
                         <button type="button" id="student-phone-toggle" aria-controls="student-phone" aria-pressed="false">Show</button>
                     </div>
+                    </div>
+                    <div id="student-password-fields" hidden>
+                    <label for="student-password">Password</label>
+                    <div class="student-phone-row">
+                        <input id="student-password" type="password" autocomplete="off" maxlength="72">
+                        <button type="button" id="student-password-toggle" aria-controls="student-password" aria-pressed="false">Show</button>
+                    </div>
+                    </div>
+                    <p class="student-help"><button type="button" id="student-set-password" class="student-link-button">Set or change my password</button></p>
                     <p id="student-signin-error" role="alert"></p>
                     <div class="save-file-actions">
                         <button type="button" id="student-signin-cancel">Cancel</button>
@@ -517,6 +535,7 @@
 
             <dialog id="student-cloud-dialog" class="save-file-dialog student-dialog" aria-labelledby="student-cloud-heading">
                 <h2 id="student-cloud-heading">My cloud · <span id="student-cloud-name"></span></h2>
+                <p id="student-cloud-password" class="student-help" hidden>You have no password yet. <button type="button" id="student-cloud-set-password" class="student-link-button">Set a password</button> to sign in without a class PIN.</p>
                 <label for="student-cloud-title">Project name</label>
                 <input id="student-cloud-title" type="text" maxlength="200" autocomplete="off">
                 <div class="save-file-actions student-cloud-actions">
