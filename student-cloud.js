@@ -2,6 +2,7 @@
 // Guest mode is unchanged: local saving never depends on this file, and every
 // failure here leaves the editors and local files untouched.
 import {createStudentSso} from './student-sso.js';
+import {openPasswordDialog} from './student-password.js';
 
 // No build step, so the API is chosen from the page address. Use "localhost"
 // (not 127.0.0.1) locally: the backend allows exact origins only.
@@ -33,8 +34,7 @@ function messageFor(error) {
         case 'PIN_REQUIRED': return 'Enter your school PIN.';
         case 'SCHOOL_PIN_REJECTED': return 'That school PIN did not work. Check it with your teacher.';
         case 'PIN_SERVICE_UNAVAILABLE': return 'The school PIN service is waking up. Try again in a minute. Your code is safe here.';
-        case 'STUDENT_REJECTED': return 'We could not match that admission number and phone number. Check them, or ask your teacher.';
-        case 'TOO_MANY_ATTEMPTS': return 'Too many tries. Please wait a few minutes and try again.';
+        case 'TOO_MANY_ATTEMPTS': return 'Too many tries. Wait 15 minutes and try again.';
         case 'SIGN_IN_REQUIRED': return 'Your student sign-in has ended. Sign in again. Your code is still here.';
         case 'NOT_FOUND': return 'That project is no longer in your cloud.';
         case 'INVALID_DOCUMENT': return 'This project could not be saved. It may be larger than 2 MB.';
@@ -54,6 +54,8 @@ function setSession(next) {
         const school = session && session.school ? ` (${session.school.name})` : '';
         button.title = session ? `Signed in as ${session.student.name}${school}` : 'Sign in with your admission number to save to the cloud';
     }
+    // Only schools with class PINs and passwords report mustSetPassword.
+    if ($('student-cloud-password')) $('student-cloud-password').hidden = !session?.mustSetPassword;
     if (!session && $('student-cloud-dialog')?.open) $('student-cloud-dialog').close();
 }
 
@@ -68,6 +70,8 @@ function openSignIn() {
     $('student-signin-form').reset();
     setVisible('student-phone', false);
     setVisible('student-pin', false);
+    setVisible('student-password', false);
+    showMethod();
     const pin = storedPin();
     $('student-pin').value = pin;
     $('student-pin-forget').hidden = !pin;
@@ -75,12 +79,36 @@ function openSignIn() {
     $(pin ? 'student-admission' : 'student-pin').focus();
 }
 
+const signInMethod = () => document.querySelector('input[name="student-method"]:checked')?.value || 'class_pin';
+function showMethod() {
+    const password = signInMethod() === 'password';
+    $('student-password-fields').hidden = !password;
+    $('student-class-pin-fields').hidden = password;
+}
+// Never keep the phone number, class PIN or password around.
+function clearSecrets() { for (const field of ['student-phone', 'student-class-pin', 'student-password']) $(field).value = ''; }
+
+function setPassword() {
+    if (!sso) { $('student-signin-error').textContent = messageFor({code: 'APP_NOT_CONFIGURED'}); return; }
+    const signinOpen = $('student-signin-dialog').open;
+    openPasswordDialog({
+        sso, pin: (signinOpen && $('student-pin').value.trim()) || storedPin(),
+        admission: signinOpen ? $('student-admission').value.trim() : '',
+        onSignedIn(next, pin) {
+            setSession(next);
+            rememberPin(pin);
+            if ($('student-signin-dialog').open) closeSignIn();
+            if (!$('student-cloud-dialog').open) openLibrary();
+        },
+    });
+}
+
 function closeSignIn() {
-    $('student-phone').value = '';   // never keep the phone number around
+    clearSecrets();
     $('student-signin-dialog').close();
 }
 
-// Show/hide for the masked PIN and phone fields.
+// Show/hide for the masked fields.
 function setVisible(field, visible) {
     $(field).type = visible ? 'text' : 'password';
     $(`${field}-toggle`).textContent = visible ? 'Hide' : 'Show';
@@ -93,15 +121,21 @@ async function submitSignIn(event) {
     const admission = $('student-admission').value.trim();
     const phone = $('student-phone').value.trim();
     const pin = $('student-pin').value.trim();
+    const password = $('student-password').value;
+    const byPassword = signInMethod() === 'password';
     const error = $('student-signin-error');
     if (!pin) { error.textContent = messageFor({code: 'PIN_REQUIRED'}); $('student-pin').focus(); return; }
-    if (!admission || !phone) { error.textContent = 'Enter your admission number and phone number.'; return; }
+    if (!admission || !(byPassword ? password : phone)) {
+        error.textContent = byPassword ? 'Enter your admission number and password.' : 'Enter your admission number and phone number.';
+        return;
+    }
     if (!sso) { error.textContent = messageFor({code: 'APP_NOT_CONFIGURED'}); return; }
     busy = true;
     $('student-signin-submit').disabled = true;
     $('student-signin-submit').textContent = 'Signing in…';
     try {
-        setSession(await sso.login(admission, phone, pin));
+        setSession(byPassword ? await sso.loginWithPassword({admission, password, pin})
+            : await sso.loginWithClassPin({admission, phone, classPin: $('student-class-pin').value.trim(), pin}));
         rememberPin(pin);
         closeSignIn();
         openLibrary();
@@ -114,7 +148,7 @@ async function submitSignIn(event) {
             $('student-pin').focus();
         }
     } finally {
-        $('student-phone').value = '';
+        clearSecrets();
         busy = false;
         $('student-signin-submit').disabled = false;
         $('student-signin-submit').textContent = 'Sign in';
@@ -238,7 +272,11 @@ function init() {
     $('student-button').onclick = () => (session ? openLibrary() : openSignIn());
     $('student-signin-form').onsubmit = submitSignIn;
     $('student-signin-cancel').onclick = closeSignIn;
-    $('student-signin-dialog').addEventListener('close', () => { $('student-phone').value = ''; });
+    $('student-signin-dialog').addEventListener('close', clearSecrets);
+    document.querySelectorAll('input[name="student-method"]').forEach(radio => { radio.onchange = showMethod; });
+    $('student-set-password').onclick = setPassword;
+    $('student-cloud-set-password').onclick = setPassword;
+    $('student-password-toggle').onclick = () => setVisible('student-password', $('student-password').type === 'password');
     $('student-phone-toggle').onclick = () => setVisible('student-phone', $('student-phone').type === 'password');
     $('student-pin-toggle').onclick = () => setVisible('student-pin', $('student-pin').type === 'password');
     $('student-pin-forget').onclick = () => {
