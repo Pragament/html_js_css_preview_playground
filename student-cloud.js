@@ -6,7 +6,10 @@ import {openPasswordDialog} from './student-password.js';
 
 // No build step, so the API is chosen from the page address. Use "localhost"
 // (not 127.0.0.1) locally: the backend allows exact origins only.
-const SSO_URL = location.hostname === 'localhost' ? 'http://localhost:3001' : 'https://sso.technikh.com';
+// The dev site (htmlstudio.dev.technikh.com) uses the dev server; every other address uses the live one.
+const SSO_URL = location.hostname === 'localhost' ? 'http://localhost:3001'
+    : location.hostname.endsWith('.dev.technikh.com') ? 'https://sso.dev.technikh.com'
+    : 'https://sso.technikh.com';
 const server = new URL(SSO_URL).origin;
 let sso = null;
 try { sso = createStudentSso({baseUrl: SSO_URL, appId: 'htmlstudio'}); } catch (_) { /* cloud stays unavailable */ }
