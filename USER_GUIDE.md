@@ -72,6 +72,7 @@ You can also share the project QR code. Keep the full-project QR mode: **Simple 
 ## If something does not work
 
 - **Sign-in details do not match:** Check your school PIN, admission number, and registered phone number with your teacher.
+- **You are asked to sign in again in a new tab or another app:** Some schools do not use the shared sign-in. Then each app and each browser tab needs its own sign-in. Your saved projects are the same.
 - **Cloud is starting up or unavailable:** Keep the editor open and try again shortly. You can use **Files → Save** to keep a local copy while waiting.
 - **There is a newer cloud copy:** Use **Save as new copy** to preserve your current work separately, or open the newer cloud copy if you want that version.
 - **A shared link opens the editor instead of the preview:** Select **Live Output Only (Recommended)** and copy the link again.
