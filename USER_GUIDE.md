@@ -86,3 +86,21 @@ Open `script.js` and choose **Blockly** to build a program with blocks, or **Edi
 While using blocks, **View JavaScript** shows the generated code read-only. You can return to **Blockly** at any time. Choosing **Edit JavaScript** asks for confirmation, preserves the generated code, and disables Blockly for the rest of the current page session. Reloading starts a new session.
 
 Loading a sample, uploaded file, or saved project replaces the source and clears any previous block workspace. Samples with a built-in Blockly workspace, such as **Math Game – Reach 20**, then open their editable blocks automatically. If text editing has already been enabled, Blockly stays disabled. Saved and shared projects contain JavaScript source; they do not preserve the block workspace.
+
+
+### Open a sample from a URL
+
+Add `?sample=<sample-id>` to the playground URL. For example, [Reach 20](https://htmlstudio.technikh.com/?sample=reach-20) opens the game with its Blockly workspace, and [Multiplication Quiz](https://htmlstudio.technikh.com/?sample=multiplication-details) opens the HTML sample. IDs come from `samples.json`. Use `&sample=<sample-id>` when the URL already has query parameters.
+
+Sample links load the current catalog version and suppress the automatic quiz popup. Unknown IDs show a “Sample not found” message. If a URL also contains a shared `#code=…` snapshot, the snapshot takes precedence.
+
+
+### Minimal Blockly math games
+
+These strategy games open in Blockly with separate HTML and CSS tabs. Change the blocks to experiment with their rules. Each game includes Restart and stops accepting moves after a win or loss.
+
+| Sample | Rules | URL parameter |
+| --- | --- | --- |
+| Count Down to Zero | Start at 12; subtract 1 or 3; reach 0 without going below it. | `?sample=countdown-zero` |
+| Make 24 | Start at 1; add 2 or double; reach 24 without going above it. | `?sample=make-24` |
+| Balance Zero | Start at 5; add 2 or subtract 3; reach 0 while staying between 0 and 10. | `?sample=balance-zero` |

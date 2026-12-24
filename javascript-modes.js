@@ -110,6 +110,7 @@
             return openBlocks(state);
         },
         selectFile(type) { active = type === 'js'; render(); },
+        isTextEditing() { return locked; },
         isBlocksActive() { return active && mode === 'blocks'; }
     };
     if (window.ResizeObserver) new ResizeObserver(() => {

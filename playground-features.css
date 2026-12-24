@@ -1435,3 +1435,23 @@ body[data-editor-mode="simple"] [data-advanced-only] { display: none !important;
         grid-row: 4;
     }
 }
+
+/* Make block-based projects visible immediately in the sample library. */
+.pf-sample-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pf-sample-shortcuts button {
+    border: 1px solid #475569; border-radius: 8px; padding: 9px 14px;
+    background: #1e293b; color: #e2e8f0; cursor: pointer; font: inherit;
+}
+.pf-sample-shortcuts button[aria-pressed="true"] { background: #3730a3; border-color: #a5b4fc; color: white; }
+.pf-sample-shortcuts button:focus-visible, .pf-sample-load-btn:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 3px; }
+.pf-sample-card-blockly { border-color: #2dd4bf66; }
+.pf-blockly-badge {
+    display: inline-block; color: #99f6e4; background: #134e4a;
+    padding: 4px 8px; margin-bottom: 10px; border-radius: 6px; font-size: 12px;
+}
+.pf-sample-more-filters { margin-top: 12px; }
+.pf-sample-more-filters > summary { cursor: pointer; color: #cbd5e1; }
+.pf-blockly-lock-note { color: #fde68a; font-size: 13px; }
+.pf-sample-filters .pf-blockly-lock-note { color: #fde68a; }
+.pf-sample-more-filters > p { color: #94a3b8; font-size: 12px; line-height: 1.5; }
+.pf-sample-card-header { flex-wrap: wrap; gap: 8px; }

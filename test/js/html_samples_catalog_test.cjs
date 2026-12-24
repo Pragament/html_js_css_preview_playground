@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const samples = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../samples.json'), 'utf8'));
 test('samples cover all classes and languages and preserve the two original quizzes', () => {
-    assert.equal(samples.length, 84);
+    assert.equal(samples.length, 87);
     assert.equal(new Set(samples.map(s => s.id)).size, samples.length);
     assert(samples.find(s => s.id === 'multiplication-details').html.includes('<details>'));
     assert(samples.find(s => s.id === 'multiplication-hover').html.includes('button:hover span'));

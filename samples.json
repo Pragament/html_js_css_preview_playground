@@ -3380,5 +3380,1306 @@
         ]
       }
     }
+  },
+  {
+    "id": "countdown-zero",
+    "title": "Math Game – Count Down to Zero",
+    "badge": "Class 7 · JavaScript · Blockly",
+    "category": "JavaScript",
+    "description": "Start at 12. Subtract 1 or 3 to reach exactly 0. Go below 0 and you lose.",
+    "html": "<h1>Count Down to Zero</h1>\n<p>Start at 12. Subtract 1 or 3 to reach exactly 0. Go below 0 and you lose.</p>\n<h2 id=\"number\">12</h2>\n<button onclick=\"play(-1)\">-1</button>\n<button onclick=\"play(-3)\">-3</button>\n<p id=\"result\"></p>\n<button onclick=\"restart()\">Restart</button>",
+    "css": "body {\n    text-align: center;\n    font-family: Arial;\n}\n\nbutton {\n    padding: 10px;\n    font-size: 20px;\n}",
+    "js": "var n, x;\n\nfunction restart() {\n  n = 12;\n  document.getElementById(\"number\").innerText = n;\n  document.getElementById(\"result\").innerText = '';\n}\n\nfunction play(x) {\n  if (n > 0) {\n    n = n + x;\n    document.getElementById(\"number\").innerText = n;\n    if (n == 0) {\n      document.getElementById(\"result\").innerText = 'You Win!';\n    }\n    if (n < 0) {\n      document.getElementById(\"result\").innerText = 'You Lose!';\n    }\n  }\n}\n\n\nn = 12;\n",
+    "classLevels": [
+      7
+    ],
+    "subject": "Mathematical strategy game",
+    "difficulty": 1,
+    "prerequisites": [
+      "Headings",
+      "Paragraphs",
+      "Buttons",
+      "id attribute",
+      "onclick event",
+      "Element selectors",
+      "Variables",
+      "Arithmetic operators",
+      "Comparison operators",
+      "if and else",
+      "Functions",
+      "getElementById()",
+      "innerText"
+    ],
+    "topics": [
+      "Subtraction",
+      "Counting backwards",
+      "Numerical planning"
+    ],
+    "htmlTags": [
+      "button",
+      "h1",
+      "h2",
+      "p"
+    ],
+    "cssProperties": [
+      "font-family",
+      "font-size",
+      "padding",
+      "text-align"
+    ],
+    "jsIdentifiers": [
+      "n",
+      "x",
+      "play",
+      "restart",
+      "document",
+      "getElementById",
+      "innerText"
+    ],
+    "blockly": {
+      "variables": [
+        {
+          "name": "n",
+          "id": "countdown-zero-n"
+        },
+        {
+          "name": "x",
+          "id": "countdown-zero-x"
+        }
+      ],
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "variables_set",
+            "fields": {
+              "VAR": {
+                "id": "countdown-zero-n"
+              }
+            },
+            "inputs": {
+              "VALUE": {
+                "block": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": 12
+                  }
+                }
+              }
+            },
+            "x": 30,
+            "y": 30
+          },
+          {
+            "type": "procedures_defnoreturn",
+            "fields": {
+              "NAME": "play"
+            },
+            "inputs": {
+              "STACK": {
+                "block": {
+                  "type": "controls_if",
+                  "inputs": {
+                    "IF0": {
+                      "block": {
+                        "type": "logic_compare",
+                        "fields": {
+                          "OP": "GT"
+                        },
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "variables_get",
+                              "fields": {
+                                "VAR": {
+                                  "id": "countdown-zero-n"
+                                }
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "DO0": {
+                      "block": {
+                        "type": "variables_set",
+                        "fields": {
+                          "VAR": {
+                            "id": "countdown-zero-n"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_arithmetic",
+                              "fields": {
+                                "OP": "ADD"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "countdown-zero-n"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "countdown-zero-x"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "page_set_text",
+                            "fields": {
+                              "ID": "number"
+                            },
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "countdown-zero-n"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "logic_compare",
+                                      "fields": {
+                                        "OP": "EQ"
+                                      },
+                                      "inputs": {
+                                        "A": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "countdown-zero-n"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "B": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 0
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "page_set_text",
+                                      "fields": {
+                                        "ID": "result"
+                                      },
+                                      "inputs": {
+                                        "TEXT": {
+                                          "block": {
+                                            "type": "text",
+                                            "fields": {
+                                              "TEXT": "You Win!"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "logic_compare",
+                                          "fields": {
+                                            "OP": "LT"
+                                          },
+                                          "inputs": {
+                                            "A": {
+                                              "block": {
+                                                "type": "variables_get",
+                                                "fields": {
+                                                  "VAR": {
+                                                    "id": "countdown-zero-n"
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "B": {
+                                              "block": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": 0
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "page_set_text",
+                                          "fields": {
+                                            "ID": "result"
+                                          },
+                                          "inputs": {
+                                            "TEXT": {
+                                              "block": {
+                                                "type": "text",
+                                                "fields": {
+                                                  "TEXT": "You Lose!"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "extraState": {
+              "params": [
+                {
+                  "name": "x",
+                  "id": "countdown-zero-x"
+                }
+              ]
+            },
+            "x": 30,
+            "y": 120
+          },
+          {
+            "type": "procedures_defnoreturn",
+            "fields": {
+              "NAME": "restart"
+            },
+            "inputs": {
+              "STACK": {
+                "block": {
+                  "type": "variables_set",
+                  "fields": {
+                    "VAR": {
+                      "id": "countdown-zero-n"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 12
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "page_set_text",
+                      "fields": {
+                        "ID": "number"
+                      },
+                      "inputs": {
+                        "TEXT": {
+                          "block": {
+                            "type": "variables_get",
+                            "fields": {
+                              "VAR": {
+                                "id": "countdown-zero-n"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "page_set_text",
+                          "fields": {
+                            "ID": "result"
+                          },
+                          "inputs": {
+                            "TEXT": {
+                              "block": {
+                                "type": "text",
+                                "fields": {
+                                  "TEXT": ""
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x": 650,
+            "y": 30
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "make-24",
+    "title": "Math Game – Make 24",
+    "badge": "Class 7 · JavaScript · Blockly",
+    "category": "JavaScript",
+    "description": "Start at 1. Add 2 or multiply by 2 to reach exactly 24. Go above 24 and you lose.",
+    "html": "<h1>Make 24</h1>\n<p>Start at 1. Add 2 or multiply by 2 to reach exactly 24. Go above 24 and you lose.</p>\n<h2 id=\"number\">1</h2>\n<button onclick=\"play(2)\">+2</button>\n<button onclick=\"play(0)\">×2</button>\n<p id=\"result\"></p>\n<button onclick=\"restart()\">Restart</button>",
+    "css": "body {\n    text-align: center;\n    font-family: Arial;\n}\n\nbutton {\n    padding: 10px;\n    font-size: 20px;\n}",
+    "js": "var n, x;\n\nfunction restart() {\n  n = 1;\n  document.getElementById(\"number\").innerText = n;\n  document.getElementById(\"result\").innerText = '';\n}\n\nfunction play(x) {\n  if (n < 24) {\n    if (x == 0) {\n      n = n * 2;\n    } else {\n      n = n + x;\n    }\n    document.getElementById(\"number\").innerText = n;\n    if (n == 24) {\n      document.getElementById(\"result\").innerText = 'You Win!';\n    }\n    if (n > 24) {\n      document.getElementById(\"result\").innerText = 'You Lose!';\n    }\n  }\n}\n\n\nn = 1;\n",
+    "classLevels": [
+      7
+    ],
+    "subject": "Mathematical strategy game",
+    "difficulty": 1,
+    "prerequisites": [
+      "Headings",
+      "Paragraphs",
+      "Buttons",
+      "id attribute",
+      "onclick event",
+      "Element selectors",
+      "Variables",
+      "Arithmetic operators",
+      "Comparison operators",
+      "if and else",
+      "Functions",
+      "getElementById()",
+      "innerText"
+    ],
+    "topics": [
+      "Addition",
+      "Multiplication",
+      "Numerical planning"
+    ],
+    "htmlTags": [
+      "button",
+      "h1",
+      "h2",
+      "p"
+    ],
+    "cssProperties": [
+      "font-family",
+      "font-size",
+      "padding",
+      "text-align"
+    ],
+    "jsIdentifiers": [
+      "n",
+      "x",
+      "play",
+      "restart",
+      "document",
+      "getElementById",
+      "innerText"
+    ],
+    "blockly": {
+      "variables": [
+        {
+          "name": "n",
+          "id": "make-24-n"
+        },
+        {
+          "name": "x",
+          "id": "make-24-x"
+        }
+      ],
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "variables_set",
+            "fields": {
+              "VAR": {
+                "id": "make-24-n"
+              }
+            },
+            "inputs": {
+              "VALUE": {
+                "block": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": 1
+                  }
+                }
+              }
+            },
+            "x": 30,
+            "y": 30
+          },
+          {
+            "type": "procedures_defnoreturn",
+            "fields": {
+              "NAME": "play"
+            },
+            "inputs": {
+              "STACK": {
+                "block": {
+                  "type": "controls_if",
+                  "inputs": {
+                    "IF0": {
+                      "block": {
+                        "type": "logic_compare",
+                        "fields": {
+                          "OP": "LT"
+                        },
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "variables_get",
+                              "fields": {
+                                "VAR": {
+                                  "id": "make-24-n"
+                                }
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 24
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "DO0": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "logic_compare",
+                              "fields": {
+                                "OP": "EQ"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "make-24-x"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 0
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "variables_set",
+                              "fields": {
+                                "VAR": {
+                                  "id": "make-24-n"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "math_arithmetic",
+                                    "fields": {
+                                      "OP": "MULTIPLY"
+                                    },
+                                    "inputs": {
+                                      "A": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "make-24-n"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "B": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "fields": {
+                                            "NUM": 2
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "ELSE": {
+                            "block": {
+                              "type": "variables_set",
+                              "fields": {
+                                "VAR": {
+                                  "id": "make-24-n"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "math_arithmetic",
+                                    "fields": {
+                                      "OP": "ADD"
+                                    },
+                                    "inputs": {
+                                      "A": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "make-24-n"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "B": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "make-24-x"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "extraState": {
+                          "hasElse": true
+                        },
+                        "next": {
+                          "block": {
+                            "type": "page_set_text",
+                            "fields": {
+                              "ID": "number"
+                            },
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "make-24-n"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "logic_compare",
+                                      "fields": {
+                                        "OP": "EQ"
+                                      },
+                                      "inputs": {
+                                        "A": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "make-24-n"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "B": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 24
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "page_set_text",
+                                      "fields": {
+                                        "ID": "result"
+                                      },
+                                      "inputs": {
+                                        "TEXT": {
+                                          "block": {
+                                            "type": "text",
+                                            "fields": {
+                                              "TEXT": "You Win!"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "logic_compare",
+                                          "fields": {
+                                            "OP": "GT"
+                                          },
+                                          "inputs": {
+                                            "A": {
+                                              "block": {
+                                                "type": "variables_get",
+                                                "fields": {
+                                                  "VAR": {
+                                                    "id": "make-24-n"
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "B": {
+                                              "block": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": 24
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "page_set_text",
+                                          "fields": {
+                                            "ID": "result"
+                                          },
+                                          "inputs": {
+                                            "TEXT": {
+                                              "block": {
+                                                "type": "text",
+                                                "fields": {
+                                                  "TEXT": "You Lose!"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "extraState": {
+              "params": [
+                {
+                  "name": "x",
+                  "id": "make-24-x"
+                }
+              ]
+            },
+            "x": 30,
+            "y": 120
+          },
+          {
+            "type": "procedures_defnoreturn",
+            "fields": {
+              "NAME": "restart"
+            },
+            "inputs": {
+              "STACK": {
+                "block": {
+                  "type": "variables_set",
+                  "fields": {
+                    "VAR": {
+                      "id": "make-24-n"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 1
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "page_set_text",
+                      "fields": {
+                        "ID": "number"
+                      },
+                      "inputs": {
+                        "TEXT": {
+                          "block": {
+                            "type": "variables_get",
+                            "fields": {
+                              "VAR": {
+                                "id": "make-24-n"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "page_set_text",
+                          "fields": {
+                            "ID": "result"
+                          },
+                          "inputs": {
+                            "TEXT": {
+                              "block": {
+                                "type": "text",
+                                "fields": {
+                                  "TEXT": ""
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x": 650,
+            "y": 30
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "balance-zero",
+    "title": "Math Game – Balance Zero",
+    "badge": "Class 7 · JavaScript · Blockly",
+    "category": "JavaScript",
+    "description": "Start at 5. Add 2 or subtract 3 to reach exactly 0. Go below 0 or above 10 and you lose.",
+    "html": "<h1>Balance Zero</h1>\n<p>Start at 5. Add 2 or subtract 3 to reach exactly 0. Go below 0 or above 10 and you lose.</p>\n<h2 id=\"number\">5</h2>\n<button onclick=\"play(2)\">+2</button>\n<button onclick=\"play(-3)\">-3</button>\n<p id=\"result\"></p>\n<button onclick=\"restart()\">Restart</button>",
+    "css": "body {\n    text-align: center;\n    font-family: Arial;\n}\n\nbutton {\n    padding: 10px;\n    font-size: 20px;\n}",
+    "js": "var n, x;\n\nfunction restart() {\n  n = 5;\n  document.getElementById(\"number\").innerText = n;\n  document.getElementById(\"result\").innerText = '';\n}\n\nfunction play(x) {\n  if (n > 0 && n <= 10) {\n    n = n + x;\n    document.getElementById(\"number\").innerText = n;\n    if (n == 0) {\n      document.getElementById(\"result\").innerText = 'You Win!';\n    }\n    if (n < 0 || n > 10) {\n      document.getElementById(\"result\").innerText = 'You Lose!';\n    }\n  }\n}\n\n\nn = 5;\n",
+    "classLevels": [
+      7
+    ],
+    "subject": "Mathematical strategy game",
+    "difficulty": 1,
+    "prerequisites": [
+      "Headings",
+      "Paragraphs",
+      "Buttons",
+      "id attribute",
+      "onclick event",
+      "Element selectors",
+      "Variables",
+      "Arithmetic operators",
+      "Comparison operators",
+      "if and else",
+      "Functions",
+      "getElementById()",
+      "innerText",
+      "Logical operators"
+    ],
+    "topics": [
+      "Addition",
+      "Subtraction",
+      "Number balance"
+    ],
+    "htmlTags": [
+      "button",
+      "h1",
+      "h2",
+      "p"
+    ],
+    "cssProperties": [
+      "font-family",
+      "font-size",
+      "padding",
+      "text-align"
+    ],
+    "jsIdentifiers": [
+      "n",
+      "x",
+      "play",
+      "restart",
+      "document",
+      "getElementById",
+      "innerText"
+    ],
+    "blockly": {
+      "variables": [
+        {
+          "name": "n",
+          "id": "balance-zero-n"
+        },
+        {
+          "name": "x",
+          "id": "balance-zero-x"
+        }
+      ],
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "variables_set",
+            "fields": {
+              "VAR": {
+                "id": "balance-zero-n"
+              }
+            },
+            "inputs": {
+              "VALUE": {
+                "block": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": 5
+                  }
+                }
+              }
+            },
+            "x": 30,
+            "y": 30
+          },
+          {
+            "type": "procedures_defnoreturn",
+            "fields": {
+              "NAME": "play"
+            },
+            "inputs": {
+              "STACK": {
+                "block": {
+                  "type": "controls_if",
+                  "inputs": {
+                    "IF0": {
+                      "block": {
+                        "type": "logic_operation",
+                        "fields": {
+                          "OP": "AND"
+                        },
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "logic_compare",
+                              "fields": {
+                                "OP": "GT"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "balance-zero-n"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 0
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "logic_compare",
+                              "fields": {
+                                "OP": "LTE"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "balance-zero-n"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 10
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "DO0": {
+                      "block": {
+                        "type": "variables_set",
+                        "fields": {
+                          "VAR": {
+                            "id": "balance-zero-n"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_arithmetic",
+                              "fields": {
+                                "OP": "ADD"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "balance-zero-n"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "balance-zero-x"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "page_set_text",
+                            "fields": {
+                              "ID": "number"
+                            },
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "balance-zero-n"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "logic_compare",
+                                      "fields": {
+                                        "OP": "EQ"
+                                      },
+                                      "inputs": {
+                                        "A": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "balance-zero-n"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "B": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 0
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "page_set_text",
+                                      "fields": {
+                                        "ID": "result"
+                                      },
+                                      "inputs": {
+                                        "TEXT": {
+                                          "block": {
+                                            "type": "text",
+                                            "fields": {
+                                              "TEXT": "You Win!"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "logic_operation",
+                                          "fields": {
+                                            "OP": "OR"
+                                          },
+                                          "inputs": {
+                                            "A": {
+                                              "block": {
+                                                "type": "logic_compare",
+                                                "fields": {
+                                                  "OP": "LT"
+                                                },
+                                                "inputs": {
+                                                  "A": {
+                                                    "block": {
+                                                      "type": "variables_get",
+                                                      "fields": {
+                                                        "VAR": {
+                                                          "id": "balance-zero-n"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "B": {
+                                                    "block": {
+                                                      "type": "math_number",
+                                                      "fields": {
+                                                        "NUM": 0
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "B": {
+                                              "block": {
+                                                "type": "logic_compare",
+                                                "fields": {
+                                                  "OP": "GT"
+                                                },
+                                                "inputs": {
+                                                  "A": {
+                                                    "block": {
+                                                      "type": "variables_get",
+                                                      "fields": {
+                                                        "VAR": {
+                                                          "id": "balance-zero-n"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "B": {
+                                                    "block": {
+                                                      "type": "math_number",
+                                                      "fields": {
+                                                        "NUM": 10
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "page_set_text",
+                                          "fields": {
+                                            "ID": "result"
+                                          },
+                                          "inputs": {
+                                            "TEXT": {
+                                              "block": {
+                                                "type": "text",
+                                                "fields": {
+                                                  "TEXT": "You Lose!"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "extraState": {
+              "params": [
+                {
+                  "name": "x",
+                  "id": "balance-zero-x"
+                }
+              ]
+            },
+            "x": 30,
+            "y": 120
+          },
+          {
+            "type": "procedures_defnoreturn",
+            "fields": {
+              "NAME": "restart"
+            },
+            "inputs": {
+              "STACK": {
+                "block": {
+                  "type": "variables_set",
+                  "fields": {
+                    "VAR": {
+                      "id": "balance-zero-n"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 5
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "page_set_text",
+                      "fields": {
+                        "ID": "number"
+                      },
+                      "inputs": {
+                        "TEXT": {
+                          "block": {
+                            "type": "variables_get",
+                            "fields": {
+                              "VAR": {
+                                "id": "balance-zero-n"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "page_set_text",
+                          "fields": {
+                            "ID": "result"
+                          },
+                          "inputs": {
+                            "TEXT": {
+                              "block": {
+                                "type": "text",
+                                "fields": {
+                                  "TEXT": ""
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x": 650,
+            "y": 30
+          }
+        ]
+      }
+    }
   }
 ]

@@ -63,3 +63,52 @@ test('all toolbox entries load and generate JavaScript with the pinned Blockly v
         }
     }
 });
+
+const minimalGames = [
+    {id: 'countdown-zero', start: 12, target: 0, win: [-3, -3, -3, -3], losses: [[-3, -3, -3, -1, -1, -3]]},
+    {id: 'make-24', start: 1, target: 24, win: [2, 0, 0, 0], losses: [[0, 0, 0, 0, 0]]},
+    {id: 'balance-zero', start: 5, target: 0, win: [2, -3, 2, -3, -3], losses: [[-3, -3], [2, 2, 2]]}
+];
+for (const game of minimalGames) {
+    test(`${game.id}: minimal HTML and saved JavaScript cover win, loss and restart`, () => {
+        const sample = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../samples.json'))).find(s => s.id === game.id);
+        assert(sample.blockly);
+        assert(!/<(?:script|style|canvas)\b/.test(sample.html));
+        assert(sample.html.split('\n').length <= 8);
+        assert(!/\b(?:for|while|setTimeout|setInterval)\s*\(|Math\.random/.test(sample.js));
+        verifyGame(sample.js, game);
+    });
+    test(`${game.id}: editable Blockly program generates a working game`, {skip: !Blockly && 'Install Blockly or set BLOCKLY_MODULE'}, () => {
+        const sample = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../samples.json'))).find(s => s.id === game.id);
+        const workspace = new Blockly.Workspace();
+        const context = {window: {}};
+        vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../blockly-page-blocks.js'), 'utf8'), context);
+        context.window.registerPlaygroundBlocks(Blockly, generator);
+        try {
+            Blockly.serialization.workspaces.load(sample.blockly, workspace);
+            const code = generator.workspaceToCode(workspace);
+            verifyGame(code, game);
+            assert.equal(code, sample.js, 'Fallback source matches the saved blocks');
+        } finally { workspace.dispose(); }
+    });
+}
+function verifyGame(source, spec) {
+    const elements = {number: {innerText: spec.start}, result: {innerText: ''}};
+    const context = vm.createContext({document: {getElementById: id => elements[id]}});
+    vm.runInContext(source, context);
+    const run = code => vm.runInContext(code, context);
+    function moves(values) { for (const value of values) run(`play(${value})`); }
+    moves(spec.win);
+    assert.equal(elements.number.innerText, spec.target);
+    assert.equal(elements.result.innerText, 'You Win!');
+    moves([2, -3, 0]); assert.equal(elements.number.innerText, spec.target);
+    for (const loss of spec.losses) {
+        run('restart()');
+        assert.equal(elements.number.innerText, spec.start); assert.equal(elements.result.innerText, '');
+        moves(loss); assert.equal(elements.result.innerText, 'You Lose!');
+        const end = elements.number.innerText;
+        moves([2, -3, 0]); assert.equal(elements.number.innerText, end);
+    }
+    run('restart()');
+    assert.equal(elements.number.innerText, spec.start); assert.equal(elements.result.innerText, '');
+}

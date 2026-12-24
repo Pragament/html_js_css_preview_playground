@@ -151,7 +151,10 @@
         try { samples = await loadSampleCatalog(); }
         catch (_) { showPfToast('Could not load samples. Open Samples to retry.'); return; }
         const sample = samples.find(s => s.id === sampleId);
-        if (!sample) return;
+        if (!sample) {
+            showPfToast(`Sample not found: ${sampleId}`);
+            return;
+        }
 
         const editors = getEditorInstances();
         if (editors.html && sample.html !== undefined) editors.html.setValue(sample.html);
@@ -196,6 +199,21 @@
         const host = document.getElementById('pf-sample-filters');
         if (host.dataset.ready) { host.applyFilters(); return; }
         const indexed = samples.map(sample => ({ sample, facets: sampleFacets(sample) }));
+        let blocklyOnly = false;
+        const shortcuts = document.createElement('div');
+        shortcuts.className = 'pf-sample-shortcuts';
+        shortcuts.setAttribute('role', 'group');
+        shortcuts.setAttribute('aria-label', 'Sample type');
+        const all = document.createElement('button');
+        all.type = 'button'; all.textContent = `All samples (${samples.length})`;
+        const blockly = document.createElement('button');
+        blockly.type = 'button'; blockly.textContent = `🧩 Blockly samples (${samples.filter(sample => sample.blockly).length})`;
+        all.addEventListener('click', () => { blocklyOnly = false; apply(); });
+        blockly.addEventListener('click', () => { blocklyOnly = true; apply(); });
+        shortcuts.append(all, blockly);
+        const lockNote = document.createElement('p');
+        lockNote.className = 'pf-blockly-lock-note';
+        lockNote.textContent = 'JavaScript editing is enabled. Blockly samples will load as JavaScript in this session.';
         const search = document.createElement('input');
         search.type = 'search';
         search.placeholder = 'Search titles and descriptions…';
@@ -230,19 +248,28 @@
             });
             details.append(summary, list); groups.append(details);
         });
+        const more = document.createElement('details');
+        more.className = 'pf-sample-more-filters';
+        const moreLabel = document.createElement('summary'); moreLabel.textContent = 'More filters';
+        more.append(moreLabel, help, groups);
         const count = document.createElement('p'); count.setAttribute('role', 'status');
         function apply() {
+            all.setAttribute('aria-pressed', String(!blocklyOnly));
+            blockly.setAttribute('aria-pressed', String(blocklyOnly));
+            lockNote.hidden = !window.JavaScriptModes?.isTextEditing?.();
             const query = search.value.trim().toLowerCase();
             const active = rules.filter(rule => rule.Include.checked || rule.Exclude.checked);
             const matches = indexed.filter(({ sample, facets }) =>
-                `${sample.title} ${sample.description}`.toLowerCase().includes(query) &&
+                (!blocklyOnly || sample.blockly) &&
+                `${sample.title} ${sample.description} ${sample.blockly ? 'Blockly blocks' : ''}`.toLowerCase().includes(query) &&
                 active.every(rule => facets[rule.key].includes(rule.value) === rule.Include.checked));
+            matches.sort((a, b) => Number(!!b.sample.blockly) - Number(!!a.sample.blockly));
             render(matches.map(item => item.sample));
             count.textContent = `${matches.length} of ${samples.length} samples`;
         }
         search.addEventListener('input', apply);
-        reset.addEventListener('click', () => { search.value = ''; rules.forEach(rule => { rule.Include.checked = rule.Exclude.checked = false; }); apply(); });
-        host.replaceChildren(search, help, reset, groups, count);
+        reset.addEventListener('click', () => { blocklyOnly = false; search.value = ''; rules.forEach(rule => { rule.Include.checked = rule.Exclude.checked = false; }); apply(); });
+        host.replaceChildren(shortcuts, lockNote, search, reset, more, count);
         host.dataset.ready = 'true'; host.applyFilters = apply;
         apply();
     }
@@ -260,6 +287,8 @@
                 filtered.forEach(sample => {
                     const card = document.createElement('div');
                     card.className = 'pf-sample-card';
+                    card.dataset.sampleId = sample.id;
+                    if (sample.blockly) card.classList.add('pf-sample-card-blockly');
                     const content = document.createElement('div');
                     const header = document.createElement('div');
                     header.className = 'pf-sample-card-header';
@@ -274,11 +303,22 @@
                     description.textContent = sample.description;
                     const button = document.createElement('button');
                     button.className = 'pf-sample-load-btn';
-                    button.textContent = '⚡ Load into Playground';
+                    button.type = 'button';
+                    button.textContent = sample.blockly
+                        ? (window.JavaScriptModes?.isTextEditing?.() ? 'Load JavaScript' : '🧩 Load in Blockly')
+                        : '⚡ Load into Playground';
+                    button.setAttribute('aria-label', `${button.textContent}: ${sample.title}`);
                     card.onclick = () => loadSample(sample.id);
                     button.onclick = event => { event.stopPropagation(); loadSample(sample.id); };
                     header.append(title, badge);
-                    content.append(header, description);
+                    content.append(header);
+                    if (sample.blockly) {
+                        const modeBadge = document.createElement('span');
+                        modeBadge.className = 'pf-blockly-badge';
+                        modeBadge.textContent = '🧩 Blockly · Editable blocks';
+                        content.append(modeBadge);
+                    }
+                    content.append(description);
                     card.append(content, button);
                     container.append(card);
                 });
@@ -1307,6 +1347,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
             if (dropdown) dropdown.replaceChildren(new Option('Samples unavailable — open Samples to retry', ''));
         });
         const isSharedLink = window.location.hash && window.location.hash.includes('code=');
+        const sampleId = new URLSearchParams(window.location.search).get('sample')?.trim();
 
         updateOutputVoiceButtons();
         watchOutputSpeech(document.getElementById('preview'));
@@ -1321,12 +1362,14 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 
         // 1. Check for permalink code in URL hash
         checkAndLoadPermalink();
+        // Explicit code snapshots take precedence over catalog sample links.
+        if (sampleId && !isSharedLink) loadSample(sampleId);
 
         // 2. Load the separate quiz catalog without delaying preview initialization.
         loadQuizCatalog();
 
         // 3. AUTO POPUP ON EVERY PAGE REFRESH (only when NOT opening a shared code link):
-        if (!isSharedLink) {
+        if (!isSharedLink && !sampleId) {
             setTimeout(() => {
                 openModal('pf-quiz-modal');
             }, 600);
