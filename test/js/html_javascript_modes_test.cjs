@@ -17,7 +17,7 @@ function setup() {
         Blockly: {Blocks: {math_number: {}}, Msg: {ADD_COMMENT: 'comment'}, inject(host, options) {
             assert.equal(options.media, 'https://unpkg.com/blockly@12.3.1/media/');
             return workspace;
-        }, svgResize() {}, serialization: {workspaces: {load(state, ws) {
+        }, svgResize() {}, serialization: {workspaces: {save() {return {blocks: {languageVersion: 0, blocks: []}};}, load(state, ws) {
             assert(state.blocks); assert.equal(ws, workspace);
         }}}},
         javascript: {javascriptGenerator: {workspaceToCode: () => generated}}};
@@ -65,4 +65,15 @@ test('Blockly sample opens without replacement confirmation and respects the tex
     assert.equal(await s.window.JavaScriptModes.loadSample(state), false);
     assert.equal(s.editor.getValue(), 'sample fallback');
     assert.equal(s.readOnly, false);
+});
+
+test('project snapshots include blocks even in code view, and omit them after text editing', async () => {
+    const s = setup(); s.window.JavaScriptModes.selectFile('js');
+    await s.window.JavaScriptModes.loadSample({blocks: {languageVersion: 0, blocks: []}});
+    s.nodes['js-mode-view'].click();
+    const snapshot = s.window.JavaScriptModes.getProjectState();
+    assert.equal(snapshot.javascriptMode, 'blockly'); assert(snapshot.blockly.blocks);
+    s.nodes['js-mode-edit'].click();
+    assert.equal(s.window.JavaScriptModes.getProjectState().javascriptMode, 'edit');
+    assert.equal(s.window.JavaScriptModes.getProjectState().blockly, undefined);
 });

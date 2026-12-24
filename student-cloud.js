@@ -13,6 +13,7 @@ try { sso = createStudentSso({baseUrl: SSO_URL, appId: 'htmlstudio'}); } catch (
 
 let session = null;      // {student:{name}, accountKey, ...} or null in guest mode
 let cloudLink = null;    // {server, accountKey, id, version, title} of the open cloud project
+let revision = 0;
 let dirty = false;       // editors changed since the last cloud open/save
 let busy = false;
 
@@ -206,8 +207,7 @@ async function refreshList() {
 }
 
 function currentDocument(title) {
-    const ed = editors();
-    return {schemaVersion: 1, title, files: {html: ed.html.getValue(), css: ed.css.getValue(), js: ed.js.getValue()}};
+    return window.ProjectFiles.capture(title);
 }
 
 async function save(asNew) {
@@ -219,9 +219,11 @@ async function save(asNew) {
     busy = true;
     status('Saving…');
     try {
-        const saved = await sso.action('save', {id, expected_version: own ? cloudLink.version : null, document: currentDocument(title)});
+        const document = currentDocument(title);
+        const savedRevision = revision;
+        const saved = await sso.action('save', {id, expected_version: own ? cloudLink.version : null, document});
         cloudLink = {server, accountKey: session.accountKey, id: saved.id, version: saved.version, title};
-        dirty = false;
+        dirty = revision !== savedRevision;
         status(`Saved “${title}” to your cloud (version ${saved.version}).`);
         refreshList();
     } catch (e) {
@@ -237,18 +239,16 @@ async function save(asNew) {
 
 async function openProject(id, force = false) {
     if (!session || busy) return;
-    if (dirty && !force && !confirm('Opening this project replaces the code in the editors. Unsaved changes will be lost. Continue?\n\nTip: Cancel, then use “Save to cloud” or the Files “Save” button first.')) return;
+    if (dirty && !force && !confirm('Opening this project replaces the code in the editors. Unsaved changes will be lost. Continue?\n\nTip: Cancel, then use “Save to cloud” or the Files “Save project” button first.')) return;
     busy = true;
     status('Opening…');
     try {
         const loaded = await sso.action('load', {id});
-        const files = loaded.document.files;
-        const ed = editors();
-        ed.html.setValue(files.html); ed.css.setValue(files.css); ed.js.setValue(files.js);
+        const result = await window.ProjectFiles.restore(loaded.document);
         cloudLink = {server, accountKey: session.accountKey, id: loaded.id, version: loaded.version, title: loaded.document.title};
         dirty = false;
         $('student-cloud-title').value = cloudLink.title;
-        status(`Opened “${cloudLink.title}” (version ${cloudLink.version}).`);
+        status(`Opened “${cloudLink.title}” (version ${cloudLink.version}). ${result.warning}`.trim());
         refreshList();
     } catch (e) {
         if (handleAuthLoss(e)) return;
@@ -290,7 +290,9 @@ function init() {
     $('student-cloud-refresh').onclick = refreshList;
     $('student-cloud-signout').onclick = signOut;
     $('student-cloud-close').onclick = () => $('student-cloud-dialog').close();
-    Object.values(editors()).forEach(editor => editor && editor.on('change', () => { dirty = true; }));
+    Object.values(editors()).forEach(editor => editor && editor.on('change', () => { revision++; dirty = true; }));
+    window.addEventListener('projectchange', () => { revision++; dirty = true; });
+    window.addEventListener('projectopened', () => { cloudLink = null; dirty = true; });
     restore();
     // A sign-out in Slide Studio or Sheet Studio shows up here when the tab regains focus.
     window.addEventListener('focus', restore);

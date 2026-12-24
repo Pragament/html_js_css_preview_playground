@@ -85,7 +85,7 @@ Open `script.js` and choose **Blockly** to build a program with blocks, or **Edi
 
 While using blocks, **View JavaScript** shows the generated code read-only. You can return to **Blockly** at any time. Choosing **Edit JavaScript** asks for confirmation, preserves the generated code, and disables Blockly for the rest of the current page session. Reloading starts a new session.
 
-Loading a sample, uploaded file, or saved project replaces the source and clears any previous block workspace. Samples with a built-in Blockly workspace, such as **Math Game – Reach 20**, then open their editable blocks automatically. If text editing has already been enabled, Blockly stays disabled. Saved and shared projects contain JavaScript source; they do not preserve the block workspace.
+Loading a sample, uploaded file, or saved project replaces the source and clears any previous block workspace. Samples with a built-in Blockly workspace, such as **Math Game – Reach 20**, then open their editable blocks automatically. If text editing has already been enabled, Blockly stays disabled. Complete project saves preserve HTML, CSS, JavaScript, and the Blockly workspace. Use **Save to cloud** or **Files → Save project**, then reopen the cloud project or use **Files → Open project** to restore editable blocks. Individual-file saves and shared code snapshots preserve source only. Projects saved after choosing **Edit JavaScript** reopen in text-editing mode.
 
 
 ### Open a sample from a URL
@@ -104,3 +104,10 @@ These strategy games open in Blockly with separate HTML and CSS tabs. Change the
 | Count Down to Zero | Start at 12; subtract 1 or 3; reach 0 without going below it. | `?sample=countdown-zero` |
 | Make 24 | Start at 1; add 2 or double; reach 24 without going above it. | `?sample=make-24` |
 | Balance Zero | Start at 5; add 2 or subtract 3; reach 0 while staying between 0 and 10. | `?sample=balance-zero` |
+
+
+### Save and reopen a complete local project
+
+Choose **Files → Save project** to download a `.htmlstudio.json` file containing HTML, CSS, JavaScript, and any editable Blockly workspace. Choose **Files → Open project**, select the JSON file, and confirm replacement of the current project. The edited blocks reopen in Blockly unless direct JavaScript editing has already been enabled in the current page session. This also works when the project was saved while viewing code or editing HTML/CSS.
+
+**My cloud → Save to cloud** uses the same complete project format. Reopening a cloud project restores the workspace. If Blockly is unavailable or its data cannot be restored, the saved JavaScript remains loaded and the app explains the fallback; reopen the original saved project to retry.

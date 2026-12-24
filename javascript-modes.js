@@ -58,7 +58,13 @@
                 workspace.addChangeListener(event => {
                     if (locked || event.isUiEvent) return;
                     writing = true;
-                    try { editor.setValue(javascript.javascriptGenerator.workspaceToCode(workspace)); }
+                    try {
+                        const code = javascript.javascriptGenerator.workspaceToCode(workspace);
+                        if (code !== editor.getValue()) editor.setValue(code);
+                        if (event.recordUndo !== false && event.type !== 'finished_loading') {
+                            window.dispatchEvent?.(new window.Event('projectchange'));
+                        }
+                    }
                     finally { writing = false; }
                 });
                 writing = true;
@@ -89,9 +95,14 @@
     view.addEventListener('click', () => {
         mode = locked ? 'edit' : 'view'; render();
     });
+    function enableTextEditing() {
+        locked = true; mode = 'edit'; editor.setOption?.('readOnly', false); render();
+    }
     edit.addEventListener('click', () => {
         if (!locked && !window.confirm('Edit JavaScript directly? You will not be able to switch back to Blockly in this page session.')) return;
-        locked = true; mode = 'edit'; editor.setOption?.('readOnly', false); render(); editor.focus?.();
+        enableTextEditing();
+        window.dispatchEvent?.(new window.Event('projectchange'));
+        editor.focus?.();
     });
     editor.on('change', () => {
         // Samples, uploads and saved projects supply text, not a matching block workspace.
@@ -102,6 +113,23 @@
         mode = 'view'; render();
     });
     window.JavaScriptModes = {
+        getProjectState() {
+            if (locked) return {javascriptMode: 'edit'};
+            if (!workspace) return {javascriptMode: 'view'};
+            // Flush generation before capturing: Blockly change events may still be queued.
+            writing = true;
+            try {
+                const code = javascript.javascriptGenerator.workspaceToCode(workspace);
+                if (code !== editor.getValue()) editor.setValue(code);
+            }
+            finally { writing = false; }
+            return {javascriptMode: 'blockly', blockly: Blockly.serialization.workspaces.save(workspace)};
+        },
+        async restoreProject(document) {
+            if (document.javascriptMode === 'edit') { enableTextEditing(); return false; }
+            if (!document.blockly || locked) return false;
+            return this.loadSample(document.blockly);
+        },
         async loadSample(state) {
             const version = sourceVersion;
             if (locked) return false;

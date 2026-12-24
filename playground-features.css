@@ -1455,3 +1455,13 @@ body[data-editor-mode="simple"] [data-advanced-only] { display: none !important;
 .pf-sample-filters .pf-blockly-lock-note { color: #fde68a; }
 .pf-sample-more-filters > p { color: #94a3b8; font-size: 12px; line-height: 1.5; }
 .pf-sample-card-header { flex-wrap: wrap; gap: 8px; }
+
+/* Give code the spare width around a portrait phone instead of splitting evenly. */
+@media (min-width: 901px) {
+    #editor-container:has(> #preview-container.phone-mode-active) {
+        grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 420px);
+    }
+    #editor-container:has(> #preview-container.phone-mode-active .pf-phone-shell.landscape) {
+        grid-template-columns: minmax(0, 1fr) clamp(360px, 40%, 640px);
+    }
+}

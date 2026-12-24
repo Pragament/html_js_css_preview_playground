@@ -19,7 +19,7 @@ Search works with game titles, descriptions, and the word `Blockly`. **More filt
 | **View JavaScript** | Inspect generated code read-only. Switch back to Blockly to continue editing blocks. |
 | **Edit JavaScript** | After confirmation, edit JavaScript directly. Blockly stays disabled for the rest of the current page session. |
 
-Choosing **Edit JavaScript** preserves the generated source. Loading another sample does not remove the editing lock. The library then shows **Load JavaScript** for Blockly samples and explains that they will open as text. Reloading the page starts a new session; modified block workspaces are not restored automatically.
+Choosing **Edit JavaScript** preserves the generated source. Loading another sample does not remove the editing lock. The library then shows **Load JavaScript** for Blockly samples and explains that they will open as text. Reloading the page starts a new session. Reopen a saved project to restore its modified block workspace.
 
 Starting an empty Blockly program asks before replacing existing JavaScript. Existing JavaScript is not automatically converted into blocks. Blockly samples instead include a saved block workspace.
 
@@ -87,9 +87,13 @@ A sample link loads the current catalog entry, selects its main editor, restores
 
 ## Saving and sharing
 
-Saved projects, downloaded source files, and shared code snapshots preserve HTML, CSS, and JavaScript source. They currently do **not** preserve an edited Blockly workspace. Loading source without a workspace clears the previous blocks.
+**Save to cloud** stores the HTML, CSS, JavaScript, and editable Blockly workspace together. Reopening the cloud project restores the edited blocks and opens Blockly, unless text editing has already been enabled in the current page session.
 
-Catalog sample links restore the original blocks stored in `samples.json`. They do not include your changes to a sample. Keep a source copy of changes you want to retain before reloading or replacing a program.
+For a local copy, choose **Files → Save project**. This downloads a `.htmlstudio.json` file containing all source files and the workspace. Use **Files → Open project** to reopen it. Project saving includes blocks even when you are viewing generated JavaScript or editing HTML/CSS. The latest block changes are generated before saving.
+
+After choosing **Edit JavaScript**, project saves store text-editing mode and omit the obsolete block workspace. Reopening that project enables direct JavaScript editing. Older projects without Blockly data still open as source. If Blockly cannot load or a workspace is invalid, the saved JavaScript remains available and a message explains the fallback.
+
+Individual-file **Save** and shared `#code=…` snapshots still contain source only. Loading source without a workspace clears previous blocks. Catalog sample links restore the original sample blocks, not your edits. Use a complete project save to retain changes to the blocks.
 
 ## Implementation files
 
@@ -98,6 +102,8 @@ Catalog sample links restore the original blocks stored in `samples.json`. They 
 | [samples.json](samples.json) | Sample metadata, HTML, CSS, JavaScript fallback, and serialized `blockly` workspaces. |
 | [blockly-toolbox.js](blockly-toolbox.js) | Built-in categories, default inputs, and the Page category. |
 | [blockly-page-blocks.js](blockly-page-blocks.js) | Custom Page block definition and JavaScript generator. |
+| [project-files.js](project-files.js) | Capture and validate complete project documents, restore blocks and source, and download/open local project files. |
+| [student-cloud.js](student-cloud.js) | Save and reopen the complete document through the student cloud. |
 | [javascript-modes.js](javascript-modes.js) | Blockly loading, workspace restoration, code generation, mode switching, and the one-way text-editing lock. |
 | [playground-features.js](playground-features.js) | Catalog loading, library filters and cards, sample selection, and URL sample loading. |
 | [index.html](index.html) | JavaScript mode controls, workspace container, and sample library markup. |
