@@ -44,8 +44,6 @@
         if (!window.Blockly.Msg.ADD_COMMENT) await script('msg/en.js');
         window.registerPlaygroundBlocks?.(Blockly, javascript.javascriptGenerator);
     }
-    const category = (name, types) => ({kind: 'category', name,
-        contents: types.map(type => ({kind: 'block', type}))});
     async function openBlocks(state) {
         const version = sourceVersion;
         if (locked || loading) return;
@@ -56,15 +54,7 @@
                 await loading;
                 if (locked || version !== sourceVersion) return false;
                 host.hidden = false;
-                workspace = Blockly.inject(host, {media: blocklyBaseUrl + 'media/', toolbox: {kind: 'categoryToolbox', contents: [
-                    category('Logic', ['controls_if', 'logic_compare', 'logic_operation', 'logic_boolean']),
-                    category('Loops', ['controls_repeat_ext', 'controls_whileUntil', 'controls_for']),
-                    category('Math', ['math_number', 'math_arithmetic', 'math_random_int']),
-                    category('Page', ['page_set_text']),
-                    category('Text', ['text', 'text_join', 'text_print', 'text_prompt_ext']),
-                    {kind: 'category', name: 'Variables', custom: 'VARIABLE'},
-                    {kind: 'category', name: 'Functions', custom: 'PROCEDURE'}
-                ]}, trashcan: true, scrollbars: true, zoom: {controls: true, wheel: true}});
+                workspace = Blockly.inject(host, {media: blocklyBaseUrl + 'media/', toolbox: window.createPlaygroundToolbox(), trashcan: true, scrollbars: true, zoom: {controls: true, wheel: true}});
                 workspace.addChangeListener(event => {
                     if (locked || event.isUiEvent) return;
                     writing = true;

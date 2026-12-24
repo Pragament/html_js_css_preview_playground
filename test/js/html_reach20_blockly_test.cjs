@@ -37,3 +37,29 @@ test('Reach 20 saved blocks generate a playable strategy game', {skip: !Blockly 
         run('restart()'); assert.equal(elements.number.innerText, 0); assert.equal(elements.result.innerText, '');
     } finally { workspace.dispose(); }
 });
+
+test('all toolbox entries load and generate JavaScript with the pinned Blockly version', {skip: !Blockly && 'Install Blockly or set BLOCKLY_MODULE'}, () => {
+    const root = path.resolve(__dirname, '../..');
+    const context = {window: {}};
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'blockly-toolbox.js'), 'utf8'), context);
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'blockly-page-blocks.js'), 'utf8'), context);
+    context.window.registerPlaygroundBlocks(Blockly, generator);
+    const toolbox = context.window.createPlaygroundToolbox();
+    const categories = toolbox.contents.filter(item => item.kind === 'category');
+    assert.deepEqual(Array.from(categories, item => item.name), ['Logic', 'Loops', 'Math', 'Text', 'Lists', 'Page', 'Variables', 'Functions']);
+    for (const category of categories) {
+        for (const entry of category.contents || []) {
+            const workspace = new Blockly.Workspace();
+            try {
+                const {kind, ...state} = entry;
+                const block = Blockly.serialization.blocks.append(state, workspace);
+                assert.equal(block.type, entry.type);
+                assert.doesNotThrow(() => generator.workspaceToCode(workspace), entry.type);
+                // Default shadow values must connect to a real input, rather than be discarded.
+                for (const name of Object.keys(entry.inputs || {})) {
+                    assert(block.getInputTargetBlock(name), `${entry.type}.${name}`);
+                }
+            } finally { workspace.dispose(); }
+        }
+    }
+});

@@ -21,6 +21,7 @@ function setup() {
             assert(state.blocks); assert.equal(ws, workspace);
         }}}},
         javascript: {javascriptGenerator: {workspaceToCode: () => generated}}};
+    vm.runInNewContext(fs.readFileSync('blockly-toolbox.js', 'utf8'), {window});
     vm.runInNewContext(fs.readFileSync('javascript-modes.js', 'utf8'), {window,
         Blockly: window.Blockly, javascript: window.javascript,
         document: {getElementById: id => nodes[id]}, requestAnimationFrame: fn => fn()});
