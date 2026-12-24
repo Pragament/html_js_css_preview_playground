@@ -162,6 +162,10 @@
         if (typeof window.toggleFile === 'function') {
             window.toggleFile(sample.category === 'CSS' ? 'css' : sample.category === 'JavaScript' ? 'js' : 'html');
         }
+        if (sample.blockly && window.JavaScriptModes) {
+            try { await window.JavaScriptModes.loadSample(sample.blockly); }
+            catch (_) { showPfToast('Blockly could not load. The sample is available as JavaScript.'); }
+        }
         triggerUpdatePreview();
         showPfToast(`🚀 Loaded sample: "${sample.title}"!`);
 

@@ -77,3 +77,12 @@ You can also share the project QR code. Keep the full-project QR mode: **Simple 
 - **A shared link opens the editor instead of the preview:** Select **Live Output Only (Recommended)** and copy the link again.
 
 On a shared computer, finish by opening **My cloud → Sign out**.
+
+
+### JavaScript: blocks or text
+
+Open `script.js` and choose **Blockly** to build a program with blocks, or **Edit JavaScript** to write code. Starting a new Blockly program asks before replacing existing JavaScript; existing text is not converted into blocks. Blockly loads from the internet when first opened.
+
+While using blocks, **View JavaScript** shows the generated code read-only. You can return to **Blockly** at any time. Choosing **Edit JavaScript** asks for confirmation, preserves the generated code, and disables Blockly for the rest of the current page session. Reloading starts a new session.
+
+Loading a sample, uploaded file, or saved project replaces the source and clears any previous block workspace. Samples with a built-in Blockly workspace, such as **Math Game – Reach 20**, then open their editable blocks automatically. If text editing has already been enabled, Blockly stays disabled. Saved and shared projects contain JavaScript source; they do not preserve the block workspace.

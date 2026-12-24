@@ -1406,3 +1406,32 @@ body[data-editor-mode="simple"] [data-advanced-only] { display: none !important;
 .pf-sample-filter-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pf-sample-filter-row label { display: flex; align-items: center; gap: 2px; cursor: pointer; }
 .pf-sample-filter-row input { accent-color: #818cf8; }
+
+/* Keep the JS mode bar and both source views in the editor column. */
+#editor-container:has(> #js-mode-toolbar:not([hidden])) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+}
+#js-mode-toolbar { grid-column: 1; grid-row: 2; min-width: 0; }
+#editor-container:has(> #js-mode-toolbar:not([hidden])) > .CodeMirror,
+#editor-container > #js-blockly {
+    grid-column: 1;
+    grid-row: 3;
+    min-width: 0;
+    min-height: 0;
+}
+#editor-container > #js-blockly {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    color: #222;
+    background: white;
+}
+#js-blockly .blocklyToolbox { color: #222; }
+@media (max-width: 900px) {
+    #editor-container:has(> #js-mode-toolbar:not([hidden])) {
+        grid-template-rows: auto auto 45vh 55vh;
+    }
+    #editor-container:has(> #js-mode-toolbar:not([hidden])) > #preview-container {
+        grid-row: 4;
+    }
+}

@@ -2923,9 +2923,9 @@
     "badge": "Class 7 · JavaScript",
     "category": "JavaScript",
     "description": "A mathematical strategy game: start at 0, use +1, +3 or ×2 to reach exactly 20. Go above 20 and you lose. Restart to try again.",
-    "html": "<!DOCTYPE html>\n<html>\n<head>\n    <title>Math Game</title>\n\n    <style>\n        body {\n            text-align: center;\n            font-family: Arial;\n        }\n\n        button {\n            padding: 10px;\n            font-size: 20px;\n        }\n    </style>\n</head>\n<body>\n\n    <h1>Reach 20</h1>\n    <h2 id=\"number\">0</h2>\n\n    <button onclick=\"play(1)\">+1</button>\n    <button onclick=\"play(3)\">+3</button>\n    <button onclick=\"play(0)\">×2</button>\n\n    <p id=\"result\"></p>\n\n    <button onclick=\"restart()\">Restart</button>\n\n    <script>\n        let n = 0;\n\n        function play(x) {\n            if (n < 20) {\n                if (x == 0)\n                    n = n * 2;\n                else\n                    n = n + x;\n\n                document.getElementById(\"number\").innerText = n;\n\n                if (n == 20)\n                    document.getElementById(\"result\").innerText = \"You Win!\";\n\n                if (n > 20)\n                    document.getElementById(\"result\").innerText = \"You Lose!\";\n            }\n        }\n\n        function restart() {\n            n = 0;\n            document.getElementById(\"number\").innerText = n;\n            document.getElementById(\"result\").innerText = \"\";\n        }\n    </script>\n\n</body>\n</html>",
-    "css": "",
-    "js": "",
+    "html": "<!DOCTYPE html>\n<html>\n<head>\n    <title>Math Game</title>\n</head>\n<body>\n\n    <h1>Reach 20</h1>\n    <h2 id=\"number\">0</h2>\n\n    <button onclick=\"play(1)\">+1</button>\n    <button onclick=\"play(3)\">+3</button>\n    <button onclick=\"play(0)\">×2</button>\n\n    <p id=\"result\"></p>\n\n    <button onclick=\"restart()\">Restart</button>\n\n</body>\n</html>",
+    "css": "body {\n    text-align: center;\n    font-family: Arial;\n}\n\nbutton {\n    padding: 10px;\n    font-size: 20px;\n}",
+    "js": "let n = 0;\n\nfunction play(x) {\n    if (n < 20) {\n        if (x == 0)\n            n = n * 2;\n        else\n            n = n + x;\n\n        document.getElementById(\"number\").innerText = n;\n\n        if (n == 20)\n            document.getElementById(\"result\").innerText = \"You Win!\";\n\n        if (n > 20)\n            document.getElementById(\"result\").innerText = \"You Lose!\";\n    }\n}\n\nfunction restart() {\n    n = 0;\n    document.getElementById(\"number\").innerText = n;\n    document.getElementById(\"result\").innerText = \"\";\n}",
     "classLevels": [
       7
     ],
@@ -2937,7 +2937,6 @@
       "Buttons",
       "id attribute",
       "onclick event",
-      "style and script tags",
       "Element selectors",
       "Variables",
       "Arithmetic operators",
@@ -2960,8 +2959,6 @@
       "head",
       "html",
       "p",
-      "script",
-      "style",
       "title"
     ],
     "cssProperties": [
@@ -2978,6 +2975,410 @@
       "getElementById",
       "innerText",
       "restart"
-    ]
+    ],
+    "blockly": {
+      "variables": [
+        {
+          "name": "n",
+          "id": "reach20-n"
+        },
+        {
+          "name": "x",
+          "id": "reach20-x"
+        }
+      ],
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "variables_set",
+            "fields": {
+              "VAR": {
+                "id": "reach20-n"
+              }
+            },
+            "inputs": {
+              "VALUE": {
+                "block": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": 0
+                  }
+                }
+              }
+            },
+            "x": 30,
+            "y": 30
+          },
+          {
+            "type": "procedures_defnoreturn",
+            "fields": {
+              "NAME": "play"
+            },
+            "inputs": {
+              "STACK": {
+                "block": {
+                  "type": "controls_if",
+                  "inputs": {
+                    "IF0": {
+                      "block": {
+                        "type": "logic_compare",
+                        "fields": {
+                          "OP": "LT"
+                        },
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "variables_get",
+                              "fields": {
+                                "VAR": {
+                                  "id": "reach20-n"
+                                }
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 20
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "DO0": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "logic_compare",
+                              "fields": {
+                                "OP": "EQ"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "reach20-x"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 0
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "variables_set",
+                              "fields": {
+                                "VAR": {
+                                  "id": "reach20-n"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "math_arithmetic",
+                                    "fields": {
+                                      "OP": "MULTIPLY"
+                                    },
+                                    "inputs": {
+                                      "A": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "reach20-n"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "B": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "fields": {
+                                            "NUM": 2
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "ELSE": {
+                            "block": {
+                              "type": "variables_set",
+                              "fields": {
+                                "VAR": {
+                                  "id": "reach20-n"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "math_arithmetic",
+                                    "fields": {
+                                      "OP": "ADD"
+                                    },
+                                    "inputs": {
+                                      "A": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "reach20-n"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "B": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "reach20-x"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "extraState": {
+                          "hasElse": true
+                        },
+                        "next": {
+                          "block": {
+                            "type": "page_set_text",
+                            "fields": {
+                              "ID": "number"
+                            },
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "reach20-n"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "logic_compare",
+                                      "fields": {
+                                        "OP": "EQ"
+                                      },
+                                      "inputs": {
+                                        "A": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "reach20-n"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "B": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 20
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "page_set_text",
+                                      "fields": {
+                                        "ID": "result"
+                                      },
+                                      "inputs": {
+                                        "TEXT": {
+                                          "block": {
+                                            "type": "text",
+                                            "fields": {
+                                              "TEXT": "You Win!"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "logic_compare",
+                                          "fields": {
+                                            "OP": "GT"
+                                          },
+                                          "inputs": {
+                                            "A": {
+                                              "block": {
+                                                "type": "variables_get",
+                                                "fields": {
+                                                  "VAR": {
+                                                    "id": "reach20-n"
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "B": {
+                                              "block": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": 20
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "page_set_text",
+                                          "fields": {
+                                            "ID": "result"
+                                          },
+                                          "inputs": {
+                                            "TEXT": {
+                                              "block": {
+                                                "type": "text",
+                                                "fields": {
+                                                  "TEXT": "You Lose!"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "extraState": {
+              "params": [
+                {
+                  "name": "x",
+                  "id": "reach20-x"
+                }
+              ]
+            },
+            "x": 30,
+            "y": 120
+          },
+          {
+            "type": "procedures_defnoreturn",
+            "fields": {
+              "NAME": "restart"
+            },
+            "inputs": {
+              "STACK": {
+                "block": {
+                  "type": "variables_set",
+                  "fields": {
+                    "VAR": {
+                      "id": "reach20-n"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "page_set_text",
+                      "fields": {
+                        "ID": "number"
+                      },
+                      "inputs": {
+                        "TEXT": {
+                          "block": {
+                            "type": "variables_get",
+                            "fields": {
+                              "VAR": {
+                                "id": "reach20-n"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "page_set_text",
+                          "fields": {
+                            "ID": "result"
+                          },
+                          "inputs": {
+                            "TEXT": {
+                              "block": {
+                                "type": "text",
+                                "fields": {
+                                  "TEXT": ""
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "x": 650,
+            "y": 30
+          }
+        ]
+      }
+    }
   }
 ]

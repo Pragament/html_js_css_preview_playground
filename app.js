@@ -160,6 +160,7 @@ function toggleFile(type) {
     requestAnimationFrame(() => {
         if (typeof selected.refresh === 'function') selected.refresh();
     });
+    window.JavaScriptModes?.selectFile(type);
     updateUndoRedoButtons();
 }
 
