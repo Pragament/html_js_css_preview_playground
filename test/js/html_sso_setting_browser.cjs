@@ -4,7 +4,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const SITE='https://htmlstudio.dev.technikh.com',SCHOOL='https://mockschool.supabase.co',HOUR=3600000;
-const cases=[['no setting',undefined,false],['another app off',{levelup:false},false],['off for every app',false,true],['off for HTML Studio',{htmlstudio:false},true]];
+const cases=[['on for every app',true,false],['on for HTML Studio',{htmlstudio:true},false],['no setting',undefined,true],['off for every app',false,true],['on for another app',{levelup:true},true]];
 async function check(browser,label,sso,off){
  const context=await browser.newContext({viewport:{width:1280,height:900}}),errors=[],shared=[],direct=[],saved=new Map();
  let cookie=false,token=null,pinCalls=0;

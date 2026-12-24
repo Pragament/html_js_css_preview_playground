@@ -25,7 +25,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     if(url.pathname.endsWith('/password')) password=body.newPassword;
     signedIn=true;return json(200,{...session,mustSetPassword:!password});
    }
-   if(url.pathname==='/api/config/get') return route.fulfill({headers:{'Access-Control-Allow-Origin':'https://htmlstudio.test','Access-Control-Allow-Headers':'content-type'},json:{success:true,name:'Mock School',config:{url:'https://mockschool.supabase.co',anonKey:'sb_publishable_mock'}}});
+   if(url.pathname==='/api/config/get') return route.fulfill({headers:{'Access-Control-Allow-Origin':'https://htmlstudio.test','Access-Control-Allow-Headers':'content-type'},json:{success:true,name:'Mock School',config:{url:'https://mockschool.supabase.co',anonKey:'sb_publishable_mock',sso:true}}});
    if(url.hostname!=='htmlstudio.test') return route.fulfill({body:'',contentType:'text/javascript'});
    const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!fs.existsSync(name)) return route.fulfill({status:404,body:''});
    // The inline module is the unrelated Firebase sign-in, which cannot load offline.

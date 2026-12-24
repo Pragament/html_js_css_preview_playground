@@ -19,8 +19,8 @@ let cloudLink = null;    // {server, accountKey, id, version, title} of the open
 let dirty = false;       // editors changed since the last cloud open/save
 let busy = false;
 
-// The school PIN chooses the student's school. A school can turn the shared sign-in off in its PIN record;
-// student-sso.js then signs in directly to the school's Supabase, for this browser tab only.
+// The school PIN chooses the student's school. The shared sign-in is used only if its PIN record turns it on;
+// otherwise student-sso.js signs in directly to the school's Supabase, for this browser tab only.
 // It identifies the school, not the student, so it is remembered on this device
 // after a successful sign-in (like the Ledger). The preview iframe is sandboxed
 // with its own opaque origin, so student code cannot read it.

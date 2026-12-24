@@ -1,8 +1,9 @@
 // Copy into each static app. No npm dependency or browser credential storage.
 // A school PIN is looked up in the PIN service once per device. The answer is kept with no expiry, tied to a hash of
 // the PIN: to change something, the school makes a new PIN. The record's "sso" setting chooses how students sign in:
-//   missing or true: on. The shared server signs the student in, for all apps. It gets the saved address with the PIN.
-//   "sso": false: off for every app. "sso": {"levelup": false}: off for that app. The app then signs in directly to the
+//   "sso": true: on for every app. "sso": {"levelup": true}: on for that app only. The shared server signs the student in
+//   and one sign-in works in every app that has it on. The server gets the saved address with the PIN.
+//   missing, false or anything else: off. There is no switch from one way to the other. The app signs in directly to the
 //   school's own Supabase with its public key. That session is for this app and this browser tab only.
 const PIN_SERVICE='https://expressjs-api-intranet-nameserver.onrender.com/api/config/get';
 const SCHOOLS_KEY='technikh-schools',DIRECT_KEY='technikh-direct-session',MAX_SCHOOLS=5;
@@ -24,8 +25,8 @@ function publicKey(key){
   if(/^sb_publishable_[A-Za-z0-9_-]+$/.test(key||''))return true;
   try{return JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon';}catch{return false;}
 }
-// Only the exact value false turns SSO off, so a missing or mistyped setting keeps today's sign-in.
-const ssoIsOn=(setting,appId)=>!(setting===false||(setting&&typeof setting==='object'&&setting[appId]===false));
+// Only the exact value true turns SSO on.
+const ssoIsOn=(setting,appId)=>setting===true||(!!setting&&typeof setting==='object'&&setting[appId]===true);
 function readRecord(body,appId){
   const config=body.config,sso=ssoIsOn(config.sso,appId);let url=null;
   try{const parsed=new URL(text(config,['url','projectUrl','supabaseUrl','project_url']).replace(/\/+$/,'').replace(/\/(rest|auth)\/v1$/,''));if(parsed.protocol==='https:'&&parsed.pathname==='/'&&!parsed.username&&!parsed.password)url=parsed.origin;}catch{/* No usable address. */}
