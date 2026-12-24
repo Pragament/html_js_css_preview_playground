@@ -25,6 +25,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     if(url.pathname.endsWith('/password')) password=body.newPassword;
     signedIn=true;return json(200,{...session,mustSetPassword:!password});
    }
+   if(url.pathname==='/api/config/get') return route.fulfill({headers:{'Access-Control-Allow-Origin':'https://htmlstudio.test','Access-Control-Allow-Headers':'content-type'},json:{success:true,name:'Mock School',config:{url:'https://mockschool.supabase.co',anonKey:'sb_publishable_mock',sso:true}}});
    if(url.hostname!=='htmlstudio.test') return route.fulfill({body:'',contentType:'text/javascript'});
    const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!fs.existsSync(name)) return route.fulfill({status:404,body:''});
    // The inline module is the unrelated Firebase sign-in, which cannot load offline.
@@ -48,7 +49,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   assert.equal(await page.locator('#student-class-pin').isVisible(),false);
   await page.fill('#student-admission','A1');await page.fill('#student-password','a good password');await page.click('#student-signin-submit');
   await page.waitForSelector('#student-cloud-dialog[open]');
-  assert.deepEqual(sent.at(-1).body,{method:'password',admission:'A1',password:'a good password',pin:'5050'});
+  assert.deepEqual(sent.at(-1).body,{method:'password',admission:'A1',password:'a good password',pin:'5050',school:'https://mockschool.supabase.co'});
   assert.doesNotMatch(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage})),/a good password|123456|9990000001/);
   assert.deepEqual(errors,[]);console.log('PASS: class PIN, first password and own password sign-in');
  } finally {await browser.close();}
