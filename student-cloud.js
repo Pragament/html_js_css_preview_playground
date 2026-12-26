@@ -6,7 +6,10 @@ import {openPasswordDialog} from './student-password.js';
 
 // No build step, so the API is chosen from the page address. Use "localhost"
 // (not 127.0.0.1) locally: the backend allows exact origins only.
-const SSO_URL = location.hostname === 'localhost' ? 'http://localhost:3001' : 'https://sso.technikh.com';
+// The dev site (htmlstudio.dev.technikh.com) uses the dev server; every other address uses the live one.
+const SSO_URL = location.hostname === 'localhost' ? 'http://localhost:3001'
+    : location.hostname.endsWith('.dev.technikh.com') ? 'https://sso.dev.technikh.com'
+    : 'https://sso.technikh.com';
 const server = new URL(SSO_URL).origin;
 let sso = null;
 try { sso = createStudentSso({baseUrl: SSO_URL, appId: 'htmlstudio'}); } catch (_) { /* cloud stays unavailable */ }
@@ -17,7 +20,8 @@ let revision = 0;
 let dirty = false;       // editors changed since the last cloud open/save
 let busy = false;
 
-// The school PIN chooses the student's school on the shared sign-in server.
+// The school PIN chooses the student's school. The shared sign-in is used only if its PIN record turns it on;
+// otherwise student-sso.js signs in directly to the school's Supabase, for this browser tab only.
 // It identifies the school, not the student, so it is remembered on this device
 // after a successful sign-in (like the Ledger). The preview iframe is sandboxed
 // with its own opaque origin, so student code cannot read it.
@@ -29,7 +33,8 @@ function forgetPin() { try { localStorage.removeItem(PIN_KEY); } catch (_) { /* 
 const $ = id => document.getElementById(id);
 const editors = () => ({html: window.htmlEditor, css: window.cssEditor, js: window.jsEditor});
 
-// Friendly wording by error code; the backend's own texts mention presentations.
+// Friendly wording by error code; the backend's own texts mention presentations. Codes without a case, such as
+// SERVICE_UNAVAILABLE, use the text from student-sso.js, which knows if the shared server or the school did not answer.
 function messageFor(error) {
     switch (error && error.code) {
         case 'PIN_REQUIRED': return 'Enter your school PIN.';
@@ -41,7 +46,6 @@ function messageFor(error) {
         case 'INVALID_DOCUMENT': return 'This project could not be saved. It may be larger than 2 MB.';
         case 'APP_NOT_CONFIGURED': return 'Cloud saving for HTML Studio is not set up yet. Your code is safe on this device.';
         case 'ORIGIN_DENIED': return 'This copy of HTML Studio is not allowed to use student sign-in.';
-        case 'SERVICE_UNAVAILABLE': return 'The student cloud is starting up. Try again in a moment. Your code is safe here.';
         default: return (error && error.message) || 'Something went wrong. Your code is safe on this device.';
     }
 }
